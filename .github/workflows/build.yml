@@ -9,14 +9,15 @@ jobs:
   build-windows:
     runs-on: windows-latest
     env:
-      DOTNET_ROLL_FORWARD: LatestMinor
-      DOTNET_MULTILEVEL_LOOKUP: '0'
+      DOTNET_ROLL_FORWARD: Major
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: |
+            6.0.x
+            8.0.x
 
       - uses: chickensoft-games/setup-godot@v2
         with:
@@ -54,8 +55,7 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     env:
-      DOTNET_ROLL_FORWARD: LatestMinor
-      DOTNET_MULTILEVEL_LOOKUP: '0'
+      DOTNET_ROLL_FORWARD: Major
     steps:
       - uses: actions/checkout@v4
 
@@ -66,7 +66,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: |
+            6.0.x
+            8.0.x
 
       - uses: chickensoft-games/setup-godot@v2
         with:
@@ -86,7 +88,6 @@ jobs:
           echo "Found Godot project at: $PROJECT_DIR"
           ls -la "$PROJECT_DIR"
 
-          export DOTNET_ROOT=$(dirname "$(which dotnet)")
           mkdir -p build/android
           godot --headless --path "$PROJECT_DIR" --editor --quit || true
           godot --headless --path "$PROJECT_DIR" --export-debug "Android" "$(pwd)/build/android/gvaprimeworld.apk"
