@@ -8,6 +8,9 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
+    env:
+      DOTNET_ROLL_FORWARD: LatestMinor
+      DOTNET_MULTILEVEL_LOOKUP: '0'
     steps:
       - uses: actions/checkout@v4
 
@@ -17,16 +20,25 @@ jobs:
 
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.3.0          # Apne project ka Godot version likhein
-          use-dotnet: true        # C# support ke liye
+          version: 4.3.0
+          use-dotnet: true
           include-templates: true
 
-      - name: Import project & export Windows EXE
+      - name: Find project.godot & export Windows ZIP
         shell: bash
         run: |
+          PROJECT_FILE=$(find . -maxdepth 4 -name "project.godot" | head -n 1)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: project.godot repo mein kahin nahi mili!"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "Found Godot project at: $PROJECT_DIR"
+          ls -la "$PROJECT_DIR"
+
           mkdir -p build/windows
-          godot --headless --import --quit || true
-          godot --headless --export-release "Windows Desktop" build/windows/gvaprimeworld.exe
+          godot --headless --path "$PROJECT_DIR" --editor --quit || true
+          godot --headless --path "$PROJECT_DIR" --export-release "Windows Desktop" "$(pwd)/build/windows/gvaprimeworld.exe"
 
       - name: Zip EXE + all required files
         shell: pwsh
@@ -41,6 +53,9 @@ jobs:
 
   build-android:
     runs-on: ubuntu-latest
+    env:
+      DOTNET_ROLL_FORWARD: LatestMinor
+      DOTNET_MULTILEVEL_LOOKUP: '0'
     steps:
       - uses: actions/checkout@v4
 
@@ -55,15 +70,26 @@ jobs:
 
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.3.0          # Apne project ka Godot version likhein
+          version: 4.3.0
           use-dotnet: true
           include-templates: true
 
-      - name: Import project & export Android APK
+      - name: Find project.godot & export Android APK
+        shell: bash
         run: |
+          PROJECT_FILE=$(find . -maxdepth 4 -name "project.godot" | head -n 1)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: project.godot repo mein kahin nahi mili!"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "Found Godot project at: $PROJECT_DIR"
+          ls -la "$PROJECT_DIR"
+
+          export DOTNET_ROOT=$(dirname "$(which dotnet)")
           mkdir -p build/android
-          godot --headless --import --quit || true
-          godot --headless --export-debug "Android" build/android/gvaprimeworld.apk
+          godot --headless --path "$PROJECT_DIR" --editor --quit || true
+          godot --headless --path "$PROJECT_DIR" --export-debug "Android" "$(pwd)/build/android/gvaprimeworld.apk"
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
