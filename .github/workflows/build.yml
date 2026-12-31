@@ -1,4 +1,4 @@
-name: Build Godot (APK & Windows ZIP)
+name: Build GVA Prime World (Windows ZIP & Android APK)
 
 on:
   push:
@@ -8,92 +8,170 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
-    env:
-      DOTNET_ROLL_FORWARD: Major
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-node@v4
         with:
-          dotnet-version: |
-            6.0.x
-            8.0.x
+          node-version: '20'
 
-      - uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.5.0
-          use-dotnet: true
-          include-templates: true
-
-      - name: Find project.godot & export Windows ZIP
+      - name: Create Electron wrapper for PrimeCity
         shell: bash
         run: |
-          PROJECT_FILE=$(find . -maxdepth 4 -name "project.godot" | head -n 1)
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "ERROR: project.godot repo mein kahin nahi mili!"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$PROJECT_FILE")
-          echo "Found Godot project at: $PROJECT_DIR"
-          ls -la "$PROJECT_DIR"
+          mkdir -p desktop-app
+          cat << 'EOF' > desktop-app/package.json
+          {
+            "name": "gva-prime-world",
+            "productName": "GVA Prime World",
+            "version": "1.0.0",
+            "main": "main.js",
+            "scripts": {
+              "build": "electron-builder --win dir"
+            },
+            "devDependencies": {
+              "electron": "^33.0.0",
+              "electron-builder": "^25.1.8"
+            },
+            "build": {
+              "appId": "com.xfahadofficial.gvaprimeworld",
+              "productName": "GVA Prime World",
+              "win": {
+                "target": "dir",
+                "signAndEditExecutable": false
+              },
+              "extraResources": [
+                {
+                  "from": "../PrimeCity",
+                  "to": "PrimeCity",
+                  "filter": [
+                    "**/*",
+                    "!node_modules/**"
+                  ]
+                }
+              ]
+            }
+          }
+          EOF
 
-          mkdir -p build/windows
-          godot --headless --path "$PROJECT_DIR" --editor --quit || true
-          godot --headless --path "$PROJECT_DIR" --export-release "Windows Desktop" "$(pwd)/build/windows/gvaprimeworld.exe"
+          cat << 'EOF' > desktop-app/main.js
+          const { app, BrowserWindow } = require('electron');
+          const http = require('http');
+          const path = require('path');
+          const { pathToFileURL } = require('url');
+
+          const APP_URL = 'http://127.0.0.1:5050/';
+
+          function waitForServer(retries = 60) {
+            return new Promise((resolve) => {
+              const check = (left) => {
+                http.get(APP_URL, (res) => {
+                  res.resume();
+                  resolve();
+                }).on('error', () => {
+                  if (left <= 0) return resolve();
+                  setTimeout(() => check(left - 1), 250);
+                });
+              };
+              check(retries);
+            });
+          }
+
+          async function startLocalServer() {
+            const primeDir = path.join(process.resourcesPath, 'PrimeCity');
+            process.chdir(primeDir);
+            const serverFile = path.join(primeDir, 'server.mjs');
+            await import(pathToFileURL(serverFile).href);
+          }
+
+          async function createWindow() {
+            try {
+              await startLocalServer();
+            } catch (err) {
+              console.error('Server start error:', err);
+            }
+            await waitForServer();
+
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 720,
+              title: 'GVA Prime World',
+              autoHideMenuBar: true,
+              webPreferences: {
+                contextIsolation: true,
+                nodeIntegration: false
+              }
+            });
+            win.maximize();
+            win.loadURL(APP_URL);
+          }
+
+          app.whenReady().then(createWindow);
+          app.on('window-all-closed', () => app.quit());
+          EOF
+
+      - name: Install & build Windows EXE folder
+        working-directory: desktop-app
+        run: |
+          npm install
+          npm run build
 
       - name: Zip EXE + all required files
         shell: pwsh
         run: |
-          Compress-Archive -Path build/windows/* -DestinationPath build/gvaprimeworld-windows.zip -Force
+          Compress-Archive -Path "desktop-app/dist/win-unpacked/*" -DestinationPath "GVA-Prime-World-Windows.zip" -Force
 
       - name: Upload Windows ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: gvaprimeworld-windows-zip
-          path: build/gvaprimeworld-windows.zip
+          name: GVA-Prime-World-Windows-ZIP
+          path: GVA-Prime-World-Windows.zip
 
   build-android:
     runs-on: ubuntu-latest
-    env:
-      DOTNET_ROLL_FORWARD: Major
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: |
-            6.0.x
-            8.0.x
-
-      - uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.5.0
-          use-dotnet: true
-          include-templates: true
-
-      - name: Find project.godot & export Android APK
-        shell: bash
+      - name: Create Capacitor Android app
         run: |
-          PROJECT_FILE=$(find . -maxdepth 4 -name "project.godot" | head -n 1)
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "ERROR: project.godot repo mein kahin nahi mili!"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$PROJECT_FILE")
-          echo "Found Godot project at: $PROJECT_DIR"
-          ls -la "$PROJECT_DIR"
-
-          mkdir -p build/android
-          godot --headless --path "$PROJECT_DIR" --editor --quit || true
-          godot --headless --path "$PROJECT_DIR" --export-debug "Android" "$(pwd)/build/android/gvaprimeworld.apk"
+          mkdir -p android-app/www
+          echo '<!doctype html><html><body>Loading GVA Prime World...</body></html>' > android-app/www/index.html
+          cat << 'EOF' > android-app/package.json
+          {
+            "name": "gva-prime-world-android",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+          cat << 'EOF' > android-app/capacitor.config.json
+          {
+            "appId": "com.xfahadofficial.gvaprimeworld",
+            "appName": "GVA Prime World",
+            "webDir": "www",
+            "server": {
+              "url": "https://xfahadofficial.github.io/gvaprimeworld/",
+              "cleartext": false
+            }
+          }
+          EOF
+          cd android-app
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: gvaprimeworld-android-apk
-          path: build/android/gvaprimeworld.apk
+          name: GVA-Prime-World-Android-APK
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
