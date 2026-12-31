@@ -1,0 +1,12 @@
+**
+!/*.glb
+!PrimeCity/
+!PrimeCity/**
+**/node_modules
+**/.env*
+**/*.log
+PrimeCity/analysis
+PrimeCity/tools/*
+!PrimeCity/tools/verify-pack.mjs
+PrimeCity/tests
+PrimeCity/docs

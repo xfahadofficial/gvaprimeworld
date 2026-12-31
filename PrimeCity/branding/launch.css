@@ -1,0 +1,462 @@
+body #intro {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #0c101f;
+  padding: 0;
+  z-index: 99;
+  --done: 2%;
+  font-family: "Segoe UI", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+#intro .skyline {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+}
+#intro .launchPanel {
+  display: grid;
+  grid-template-columns: 23% minmax(0, 1fr) 23%;
+  align-items: center;
+  gap: clamp(10px, 2vh, 24px);
+  padding: 8px max(3vw, env(safe-area-inset-right))
+    max(2.6vh, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left));
+}
+#intro .connect,
+#chooseMode {
+  width: 100%;
+  max-width: 680px;
+  justify-self: center;
+}
+#intro .connect {
+  text-align: center;
+  font-size: clamp(13px, 1.15vw, 21px);
+}
+#intro .studio {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0c121d;
+  animation: reveal 1.55s ease-in-out forwards;
+  pointer-events: none;
+}
+.studio img {
+  width: min(80vw, 80vh);
+  mask-image: radial-gradient(ellipse, black 58%, transparent 74%);
+  animation: arrive 1.5s ease-out both;
+}
+@keyframes arrive {
+  from {
+    transform: scale(0.83);
+    opacity: 0.05;
+  }
+  55%,
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes reveal {
+  0%,
+  67% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+#message {
+  text-transform: uppercase;
+  font-weight: 750;
+  text-shadow: 0 1px 5px #000;
+}
+#intro .track {
+  height: clamp(12px, 1.32vw, 23px);
+  border: 2px solid #b35497;
+  border-radius: 2em;
+  padding: 2px;
+  background: #150d25;
+  position: relative;
+  margin: 1.05vh 0;
+  box-shadow: 0 0 16px #fe55cf44;
+}
+#intro progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  background: transparent;
+}
+#bar::-webkit-progress-bar {
+  background: transparent;
+}
+#bar::-webkit-progress-value {
+  border-radius: 3em;
+  box-shadow: 0 0 10px #ff59dd;
+  background: linear-gradient(90deg, #8456ee, #ff4faa 55%, #ffda72);
+}
+#intro .track:after {
+  content: "";
+  position: absolute;
+  left: var(--done);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 7px 3px #ffdc8c,
+    0 0 22px 6px #ff48af;
+}
+#intro .wait {
+  color: #ced2df;
+  font-weight: 400;
+  font-size: 0.88em;
+}
+#steps {
+  display: flex;
+  justify-content: center;
+  gap: 1.3em;
+  text-transform: uppercase;
+  font-size: 0.72em;
+  font-weight: 500;
+  color: #bec3d2;
+  margin-top: 1.1vh;
+}
+#steps span:before {
+  content: "◉";
+  margin-right: 0.4em;
+}
+#steps .complete:before {
+  content: "☑";
+  color: #72f795;
+}
+#intro .tip {
+  font-size: 12px;
+  padding: 0.85em 1.1em;
+  border: 1px solid #c6cae54d;
+  border-radius: 0.65em;
+  background: linear-gradient(120deg, #31334299, #242338a6);
+  font-size: clamp(11px, 1vw, 19px);
+  font-weight: 400;
+  line-height: 1.28;
+  box-shadow: 0 4px 15px #0006;
+}
+.tip strong {
+  display: block;
+  color: #ffda80;
+  margin-bottom: 0.32em;
+}
+.garageMark {
+  height: 1.6em;
+  vertical-align: middle;
+  border-radius: 15%;
+  margin-right: 0.32em;
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro .studio {
+    display: none;
+  }
+}
+
+#rides .metro {
+  border-color: #6eebcc;
+  background: #103331;
+  color: #acffeb;
+}
+#legend a {
+  color: #a4edff;
+  pointer-events: auto;
+}
+
+body.inCab :is(#driveDeck, #dial) {
+  display: none !important;
+}
+
+body.inCab #hint {
+  bottom: auto;
+  top: 9%;
+  font-size: 11px;
+  opacity: 0.75;
+}
+body.inCab #place {
+  display: none;
+}
+
+body #intro {
+  pointer-events: auto;
+}
+#intro [hidden],
+body #intro[hidden] {
+  display: none;
+}
+#chooseMode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  pointer-events: auto;
+}
+#chooseMode button {
+  margin: 0;
+  padding: 0.72em 1em;
+  text-align: left;
+  background: linear-gradient(125deg, #161e31f5, #171329f5);
+  border: 1px solid #aeabcd70;
+  border-radius: 12px;
+  color: white;
+  font:
+    700 clamp(13px, 1.25vw, 22px) "Segoe UI",
+    sans-serif;
+  min-width: 0;
+  transition: background 0.18s;
+}
+#chooseMode button[aria-pressed="true"] {
+  border-color: #ff9dca;
+  background: linear-gradient(110deg, #602965, #2f2243);
+  box-shadow: 0 0 18px #ff57ac33;
+}
+#chooseMode span {
+  display: block;
+  color: #e0ddec;
+  font-size: 0.76em;
+  font-weight: 500;
+  margin-top: 0.2em;
+}
+#chooseMode #begin {
+  grid-column: 1/-1;
+  display: block;
+  background: linear-gradient(103deg, #ffbe80, #ff8cae);
+  text-align: center;
+  color: #1f1126;
+  padding: 0.64em;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+#chooseMode button:focus-visible {
+  outline: 3px solid white;
+}
+#chooseMode button {
+  min-height: 44px;
+  touch-action: manipulation;
+  white-space: normal;
+}
+#intro .tapLabel,
+#intro .keyLabel {
+  display: inline;
+  font: inherit;
+  color: inherit;
+}
+#intro .tapLabel {
+  display: none;
+}
+@media (pointer: coarse) {
+  #intro .tapLabel {
+    display: inline;
+  }
+  #intro .keyLabel {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 3/2), (max-width: 800px) {
+  #intro .launchPanel {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 650px);
+    align-self: center;
+    padding-inline: max(
+      5%,
+      env(safe-area-inset-left),
+      env(safe-area-inset-right)
+    );
+    padding-bottom: max(4vh, env(safe-area-inset-bottom));
+  }
+  #intro .tip {
+    font-size: clamp(12px, 2vw, 15px);
+    min-height: 6.1em;
+  }
+  #chooseMode {
+    gap: 8px;
+  }
+  #chooseMode button {
+    padding: 10px;
+    font-size: clamp(13px, 2.5vw, 17px);
+  }
+  #intro .connect {
+    font-size: clamp(13px, 2.3vw, 17px);
+  }
+  #steps {
+    gap: 0.7em;
+  }
+}
+@media (max-height: 540px) and (min-width: 555px) {
+  #intro .launchPanel {
+    grid-template-columns: 32% minmax(0, 1fr);
+    width: 100%;
+    padding-inline: max(
+      3%,
+      env(safe-area-inset-left),
+      env(safe-area-inset-right)
+    );
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  #intro .tip {
+    font-size: 11px;
+    padding: 8px;
+  }
+  #chooseMode {
+    gap: 5px;
+  }
+  #chooseMode button,
+  #chooseMode #begin {
+    font-size: 13px;
+    padding: 6px;
+  }
+  #intro .connect {
+    font-size: 12px;
+  }
+}
+@media (max-height: 540px) and (max-width: 554px), (max-height: 300px) {
+  #intro .tip {
+    display: none;
+  }
+  #intro .launchPanel {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-height: 370px), (max-width: 360px) {
+  #intro .wait {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #intro .tip {
+    min-height: 7em;
+  }
+  #steps {
+    font-size: 9px;
+  }
+}
+
+#film:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  background: #050814;
+  z-index: 4;
+  pointer-events: auto;
+}
+#opening {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.filmButtons {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  display: flex;
+  gap: 10px;
+}
+#rotateGate {
+  margin: auto;
+  border: 0;
+  padding: 24px;
+  width: min(328px, 84vw);
+  text-align: center;
+  border-radius: 20px;
+  background: #171d36;
+  color: #fff;
+}
+#rotateGate::backdrop {
+  background: radial-gradient(ellipse at top, #482541, #0b1020 64%);
+}
+#rotateGate img {
+  width: 60%;
+}
+#rotateGate p {
+  font-weight: 400;
+  color: #cfdbed;
+  font-size: 16px;
+  line-height: 1.5;
+}
+#rotateGate button,
+#film button {
+  border: 1px solid #ffffff55;
+  border-radius: 12px;
+  color: white;
+  background: #0b1020df;
+  font: 600 14px system-ui;
+  min-height: 44px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+#rotateGate button {
+  text-align: center;
+  background: #74f2dc;
+  color: #10192b;
+  width: 100%;
+}
+
+#intro .launchPanel {
+  position: relative;
+  z-index: 6;
+  background: linear-gradient(transparent, #030814dc 38%);
+  transition: opacity 0.28s;
+}
+#intro:not(.showProgress) .launchPanel {
+  visibility: hidden;
+  opacity: 0;
+}
+#intro > #opening {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+#intro .skyline {
+  pointer-events: none;
+}
+#intro.showProgress .tip {
+  display: block;
+}
+#intro #opening {
+  object-position: center top;
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  #intro.showProgress .launchPanel {
+    grid-template-columns: 31% 1fr;
+    padding: 6px 3vw;
+    gap: 12px;
+  }
+  #intro.showProgress .tip {
+    font-size: 10px;
+    min-height: 0;
+    padding: 6px;
+  }
+}
+
+/* Fill edge-to-edge, preserving the left-hand title on narrower tablets. */
+#intro.mobileFilm #opening {
+  display: block;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+@media (max-aspect-ratio: 16/9) {
+  #intro.mobileFilm.showProgress #opening {
+    object-position: 12% center;
+  }
+}
+#intro.mobileFilm .filmButtons {
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}

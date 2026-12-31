@@ -1,0 +1,133 @@
+#worldMusic {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  top: 112px;
+  z-index: 8;
+  display: grid;
+  justify-items: end;
+  pointer-events: none;
+  font:
+    600 13px/1.4 "Segoe UI",
+    sans-serif;
+  text-shadow: none;
+  color: white;
+}
+html.clean #worldMusic,
+body:has(
+    #intro:not([hidden]),
+    #garage:not([hidden]),
+    #phone:not([hidden]),
+    #atlas:not([hidden]),
+    #collection:not([hidden]),
+    #help:not([hidden]),
+    #options[open]
+  )
+  #worldMusic,
+#worldMusic [hidden] {
+  display: none !important;
+}
+#worldMusic button,
+#worldMusic select {
+  border: 1px solid #ffffff22;
+  background: #152439ef;
+  color: white;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  margin: 0;
+  padding: 7px 11px;
+}
+#worldMusic .onAir,
+#worldMusic [aria-pressed="true"],
+#worldMusic button:hover {
+  color: #76ffe3;
+  background: #175054;
+}
+#primePlaylist {
+  margin-top: 5px;
+  display: grid;
+  gap: 8px;
+  pointer-events: auto;
+  border-radius: 14px;
+  padding: 14px;
+  background: #0d1425f7;
+  box-shadow: 0 15px 32px #0006;
+  width: min(310px, 88vw);
+  max-height: calc(100dvh - 168px);
+  overflow: auto;
+  touch-action: pan-y;
+}
+#primePlaylist strong {
+  letter-spacing: 0.18em;
+  color: #7bfde5;
+}
+#primePlaylist output {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+#primePlaylist :is(.buttons, label) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#primePlaylist .buttons button,
+#primePlaylist input {
+  flex: 1;
+  accent-color: #74f6dc;
+}
+#primePlaylist small {
+  color: #b2c6d4;
+}
+#primePlaylist .tracks {
+  max-height: 25dvh;
+  overflow: auto;
+  min-height: 36px;
+}
+#primePlaylist .tracks button {
+  text-align: left;
+  width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#primePlaylist select {
+  width: 100%;
+}
+body:has(#pads:not([hidden])) #worldMusic {
+  top: 12px;
+  left: calc(50% + 36px); right: auto;
+}
+body:has(#pads:not([hidden])) #primePlaylist {
+  position: fixed;
+  top: 55px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-height: calc(100dvh - 72px);
+}
+@media (max-height: 540px) {
+  #primePlaylist {
+    gap: 5px;
+    padding: 9px;
+  }
+  #primePlaylist small {
+    display: none;
+  }
+}
+
+#primePlaylist .spotifyLinks {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+#primePlaylist .spotifyLinks a {
+  flex:1 1 115px;
+  padding:9px 6px;
+  text-align:center;
+  color:#b4ffe1;
+  background:#143831;
+  border:1px solid #397665;
+  border-radius:8px;
+  text-decoration:none;
+}
+#primePlaylist .spotifyLinks a:is(:hover,:focus-visible) {background:#24564a}

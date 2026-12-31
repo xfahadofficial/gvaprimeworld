@@ -1,0 +1,287 @@
+#options {
+  color: #edf8ff;
+  background: linear-gradient(140deg, #172838, #0d1021);
+  border: 1px solid #7286aa65;
+  border-radius: 20px;
+  box-shadow: 0 30px 110px #0009;
+  padding: 26px;
+  width: min(440px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  color-scheme: dark;
+}
+#options::backdrop {
+  background: #080c1bbb;
+}
+#options small,
+#options output {
+  color: #7cf5da;
+}
+#options h2 {
+  font:
+    800 30px "Segoe UI",
+    sans-serif;
+  margin: 6px 0 20px;
+}
+#options label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #ffffff16;
+  font:
+    600 15px "Segoe UI",
+    sans-serif;
+}
+#options input,
+#options select {
+  font: inherit;
+  accent-color: #70ebd6;
+  max-width: 50%;
+}
+#options input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+#options input:not([type]),
+#options select {
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: #0004;
+  border: 1px solid #ffffff33;
+}
+#options output {
+  font: 12px monospace;
+}
+#options button {
+  width: 100%;
+  background: #76f2d1;
+  color: #082336;
+  padding: 12px;
+  border-radius: 9px;
+  font: 800 14px "Segoe UI";
+  margin: 16px 0 0;
+}
+#driveDeck {
+  position: absolute;
+  bottom: calc(2% + min(17.5vw, 186px));
+  right: 3%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    600 11px/1.6 "Segoe UI",
+    sans-serif;
+  padding: 9px 15px;
+  background: linear-gradient(95deg, #141e3499, #101429e3);
+  border-right: 2px solid #78f8d2;
+  border-radius: 12px 0 0 12px;
+  pointer-events: none;
+}
+#driveDeck svg {
+  width: 50px;
+  height: 50px;
+}
+#driveDeck b {
+  letter-spacing: 1.5px;
+}
+#driveDeck[hidden],
+#pads[hidden],
+html.clean #driveDeck,
+body:has(:is(#garage, #collection, #phone, #wheel, #atlas, #help):not([hidden]))
+  :is(#driveDeck, #pads) {
+  display: none;
+}
+#pads {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+#pads button {
+  background: #07162699;
+  color: white;
+  border: 1px solid #e2fffa66;
+  border-radius: 50%;
+  width: var(--button);
+  height: var(--button);
+  font: bold 11px sans-serif;
+  pointer-events: auto;
+  touch-action: none;
+  padding: 0;
+  margin: 0;
+}
+#pads button:active {
+  background: #68eed9aa;
+}
+.padLeft,
+.padRight {
+  position: absolute;
+  display: grid;
+  bottom: 16px;
+  gap: 5px;
+}
+.padLeft {
+  left: 12px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.padLeft button:first-child {
+  grid-column: 2;
+}
+.padLeft button:nth-child(2) {
+  grid-column: 1;
+}
+.padRight {
+  right: 12px;
+  grid-template-columns: repeat(4, 1fr);
+}
+#gearMenu {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+}
+body:has(#pads:not([hidden])) :is(#map, #dial, #vitals, #driveDeck) {
+  translate: 0 calc(-1 * var(--padOffset, 125px));
+}
+@media (max-width: 780px), (max-height: 580px) {
+  #driveDeck div {
+    display: none;
+  }
+  #driveDeck {
+    background: none;
+    border: 0;
+    padding: 0;
+    right: 10%;
+  }
+  #driveDeck svg {
+    width: 38px;
+    height: 38px;
+  }
+  body:has(#pads:not([hidden])) #hint {
+    display: none;
+  }
+}
+
+#pads {
+  --key: min(var(--button), 10.4vw, 13dvh);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#pads button {
+  width: var(--key);
+  height: var(--key);
+  font-size: clamp(9px, 2.6vmin, 13px);
+  background: #0b182ed6;
+}
+#pads :is(.padLeft, .padRight) {
+  bottom: max(14px, env(safe-area-inset-bottom));
+  gap: 4px;
+}
+#pads .padLeft {
+  left: max(10px, env(safe-area-inset-left));
+  display: flex;
+}
+#pads .padRight {
+  right: max(10px, env(safe-area-inset-right));
+  direction: ltr;
+}
+#pads .padLeft button {
+  height: calc(1.45 * var(--key));
+  width: calc(1.23 * var(--key));
+  border-radius: 18px;
+  font-size: 20px;
+}
+#pads .padRight button:nth-last-child(4):nth-child(4) {
+  grid-column: 1;
+}
+#pads :is([data-code="KeyW"], [data-code="fire"]) {
+  background: #127f72df;
+  border-color: #98ffe5;
+}
+#pads [data-code="KeyS"] {
+  background: #a42a41df;
+}
+.stick {
+  width: calc(var(--key) * 2.35);
+  aspect-ratio: 1;
+  pointer-events: auto;
+  touch-action: none;
+  background: #04172d80;
+  border: 1px solid #fffa;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.stick span {
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #b7ffec, #4b9c98);
+  border: 2px solid white;
+}
+body:has(#pads:not([hidden])) :is(#driveDeck, #place, #hint) {
+  display: none;
+}
+body:has(#pads:not([hidden])) #dial {
+  width: min(29vw, 30dvh);
+}
+body:has(#pads:not([hidden])) #map {
+  width: min(21vw, 23dvh);
+}
+body:has(#pads:not([hidden])) #vitals {
+  width: min(21vw, 23dvh);
+}
+#gearMenu {
+  transform: translateX(-50%);
+  top: max(6px, env(safe-area-inset-top));
+}
+
+#pads {
+  position: fixed;
+  z-index: 12;
+  height: 100dvh;
+  width: 100vw;
+}
+#pads button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+body > canvas[data-engine] {
+  display: block;
+}
+body:has(#pads:not([hidden])) :is(#mode, #crew, #mapLabel) {
+  display: none;
+}
+body:has(#pads:not([hidden])) #condition {
+  translate: 0 calc(-1 * var(--padOffset, 125px));
+}
+@media (max-width: 490px) {
+  body:has(#pads:not([hidden])) header {
+    font-size: 0;
+  }
+  body:has(#pads:not([hidden])) header strong {
+    font-size: 21px;
+  }
+}
+@media (max-width: 360px) {
+  #pads {
+    --key: min(10vw, 13dvh);
+  }
+}
+
+#pads .padLeft.tank {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+#pads .padLeft.tank button {
+  grid-column: auto;
+  height: var(--key);
+}
+
+#localTime{display:inline-block;margin-left:12px;vertical-align:middle;background:#09121edb;color:#c4ffed;border:1px solid #9aead94d;border-radius:6px;padding:4px 7px;font:700 clamp(11px,1vw,16px)/1.1 Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.045em;text-shadow:none}
+@media(max-width:780px){header #localTime{margin-left:5px;padding:3px 4px;font-size:11px}}
+
+body.shuttleCab :is(#map,#dial,#driveDeck,#vitals,#hint,#directions,#place,#crew,#mode,#stats,header){display:none!important}

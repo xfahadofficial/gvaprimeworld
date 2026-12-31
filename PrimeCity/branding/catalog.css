@@ -1,0 +1,167 @@
+#garage:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 2vmin 3vw;
+  padding: 4vh 6vw;
+  background: radial-gradient(ellipse at left top, #303250, #0b1020 70%);
+  overflow: hidden;
+  color: #edf5ff;
+  box-sizing: border-box;
+  max-width: none;
+  width: auto;
+  height: auto;
+}
+#garage [hidden] {
+  display: none !important;
+}
+.catalogTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  grid-column: 1/-1;
+}
+.catalogTop img {
+  height: clamp(32px, 7vh, 72px);
+}
+#garage h1,
+#garage h2,
+#garage h3 {
+  margin: 0;
+  font-style: normal;
+}
+#garage h1 {
+  font-size: clamp(20px, 4vh, 36px);
+}
+#garage button,
+#catalogSearch {
+  background: #202a41;
+  border: 1px solid #ffffff24;
+  color: white;
+  border-radius: 10px;
+  text-align: left;
+  font: 600 14px system-ui;
+  padding: 12px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+#garage #back {
+  margin-left: auto;
+  position: static;
+}
+#garage button.peek,
+#garage button:focus-visible {
+  background: #274651;
+  border-color: #72ffe2;
+}
+#garage button.active:after {
+  content: " ✓";
+  color: #72ffe2;
+}
+#garage #confirmItem {
+  background: #6ff2da;
+  color: #111929;
+  text-align: center;
+}
+#catalogOptions,
+#showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vh;
+  min-width: 0;
+  min-height: 0;
+}
+#showcase {
+  justify-content: center;
+}
+#garage #catalogView {
+  position: static;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  min-height: 0;
+  border-radius: 16px;
+  background: #162138;
+}
+#catalogView[data-ready="no"] {
+  opacity: 0.3;
+}
+#previewKind,
+#garage h3 {
+  color: #76efd8;
+  font: 700 12px system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+#garage h3 {
+  margin: 14px 0;
+}
+#garage #status {
+  margin: 0;
+  color: #ffd4a6;
+  min-height: 0;
+  font-size: 13px;
+}
+#catalogScroll {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: #578584 transparent;
+  padding-right: 6px;
+  touch-action: pan-y;
+}
+#garage :is(#rides, #cast, #list) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 6px;
+  margin: 0;
+  max-height: none;
+  overflow: visible;
+}
+#garage #catalogSearch {
+  width: 100%;
+  font-size: 16px;
+  cursor: text;
+}
+#catalogSearch::placeholder {
+  color: #abbacf;
+}
+.travelKeys {
+  position: absolute;
+  top: calc(var(--key, 50px) + 18px);
+  right: 12px;
+  display: flex;
+  gap: 5px;
+  pointer-events: auto;
+}
+@media (max-aspect-ratio: 4/5) {
+  #garage:not([hidden]) {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 40vh) minmax(0, 1fr);
+    padding: 2vh 4vw;
+  }
+}
+@media (max-height: 560px) {
+  #garage:not([hidden]) {
+    padding: 2vh 3vw;
+  }
+  #garage button,
+  #garage #catalogSearch {
+    padding: 7px;
+  }
+  #garage h2 {
+    font-size: 16px;
+  }
+}
+
+.catalogLinks {
+  display: flex;
+  gap: 6px;
+}
+#garage .catalogLinks button {
+  padding: 5px 10px;
+  font-size: 12px;
+  color: #96f9e4;
+}

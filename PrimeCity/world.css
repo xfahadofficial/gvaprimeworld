@@ -1,0 +1,79 @@
+@keyframes worldLaunch {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.88);
+    letter-spacing: 12px;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+#intro h1 {
+  animation: worldLaunch 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  font-size: min(13vw, 16vh);
+}
+body #phone {
+  right: auto;
+  left: 54%;
+  transform: translate(-50%, -50%) rotate(2deg);
+  border: 7px solid #090b10;
+  box-shadow:
+    0 1px 0 3px #abb2c3,
+    3px 6px 0 4px #252939,
+    0 16px 48px #06071788,
+    inset 1px 1px 2px #ffffff50;
+  background:
+    radial-gradient(ellipse at 92% 0%, #225067, transparent 56%),
+    linear-gradient(145deg, #192035, #080b14);
+  max-height: 90vh;
+}
+#signal {
+  display: flex;
+  justify-content: space-between;
+  font: 600 11px system-ui;
+  padding: 1px 8px 10px;
+  letter-spacing: 0.04em;
+}
+#signal i {
+  background: #050609;
+  border-radius: 16px;
+  width: 29%;
+  height: 16px;
+  box-shadow: inset -7px 0 3px #0a101d;
+}
+#phone:after {
+  content: "";
+  display: block;
+  width: 34%;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: 8px;
+  background: #fff;
+}
+#phone #preview {
+  border-radius: 12px;
+}
+#phone #offers button {
+  border-radius: 10px;
+}
+body:has(#phone:not([hidden]))
+  :is(
+    header,
+    #mode,
+    #map,
+    #vitals,
+    #crew,
+    #place,
+    #driveDeck,
+    #pads,
+    #objective
+  ) {
+  visibility: hidden;
+}
+@media (max-width: 520px) {
+  body #phone {
+    left: 50%;
+    width: min(80vw, 310px);
+  }
+}

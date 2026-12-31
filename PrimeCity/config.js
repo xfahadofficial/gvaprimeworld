@@ -1,0 +1,33 @@
+// Bare filenames resolve to GLBs in E:/Game Assets. Forward is -Z.
+export const assets = {
+  car: "2020_ferrari_sf90_stradale.glb",
+  carYaw: Math.PI,
+  wheels: [
+    "3DWheel_Front_L",
+    "3DWheel_Front_R",
+    "3DWheel_Rear_L",
+    "3DWheel_Rear_R",
+  ],
+  gun: "bizon.glb",
+  gunRotation: [0, Math.PI / 2, 0],
+  hand: "mixamorigRightHand",
+  player: "resident_evil_4_-_leon.glb",
+  npc: "resident_evil_4_-_leon.glb",
+  police: "pakistani_police_man_sindh_-_game_optimized.glb",
+  city: "neighbourhood_city_modular_lowpoly.glb",
+  skyline: "city_mapnot_a_scan.glb",
+  traffic: "source_engine_vehicles.glb",
+  clips: {
+    Idle: "Idle",
+    Walk: "Walk",
+    Run: "Run",
+    Sprint: "Sprint",
+    Jump: "Jump",
+    Aim: "Aim",
+    Shoot: "Shoot",
+    Reload: "Reload",
+    Enter: "Car Enter",
+    Exit: "Car Exit",
+  },
+  upper: /spine|chest|neck|head|shoulder|arm|hand|finger|thumb/i,
+};

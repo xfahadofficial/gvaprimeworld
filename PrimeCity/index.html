@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+    <title>GVA · Prime World</title>
+    <link rel="icon" href="/branding/prime.jpeg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html, body { width:100%;height:100%;overflow:hidden;overscroll-behavior:none }
+      body > canvas[data-engine] {display:block;max-width:100vw;max-height:100dvh}
+      body {
+        margin: 0;
+        background: #121323;
+        color: white;
+        font:
+          700 15px "Segoe UI",
+          Arial,
+          sans-serif;
+        overflow: hidden;
+        text-shadow: 0 2px 5px #090b19;
+        user-select: none;
+      }
+      header,
+      aside,
+      footer,
+      #map,
+      #dial,
+      #dot,
+      #intro,
+      #garage,
+      #place,
+      #toast,
+      #vitals {
+        position: absolute;
+        pointer-events: none;
+      }
+      header {
+        top: 4%;
+        left: 3%;
+        font-size: 12px;
+        letter-spacing: 3px;
+      }
+      header strong {
+        font: italic 900 22px Arial;
+        letter-spacing: -1px;
+        padding-right: 12px;
+        color: #fff;
+      }
+      b {
+        color: #66ffdc;
+      }
+      aside {
+        right: 3%;
+        top: 4%;
+        text-align: right;
+        font-size: 19px;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+      }
+      small {
+        font-size: 11px;
+        letter-spacing: 1.8px;
+      }
+      footer {
+        bottom: 5%;
+        width: 100%;
+        text-align: center;
+        font-size: 13px;
+      }
+      kbd {
+        font: 800 12px Arial;
+        background: #f3f7ff;
+        color: #121426;
+        text-shadow: none;
+        padding: 4px 7px;
+        border-radius: 4px;
+        margin: 0 6px 0 15px;
+      }
+      #map {
+        bottom: 7%;
+        left: 3%;
+        width: min(15vw, 178px);
+        border: 3px solid #111521;
+        border-radius: 50%;
+        box-shadow: 0 2px 14px #0d0b2088;
+      }
+      #vitals {
+        bottom: 5%;
+        left: 3%;
+        height: 8px;
+        width: min(15vw, 178px);
+        background: linear-gradient(
+          90deg,
+          #7cf39a var(--health, 53%),
+          #282b3b var(--health, 53%) 53%,
+          #111823 53% 55%,
+          #55cdff 55% var(--energy, 100%),
+          #282b3b var(--energy, 100%)
+        );
+        border: 2px solid #141625;
+        border-radius: 10px;
+      }
+      #place {
+        left: calc(4% + min(15vw, 178px));
+        bottom: 7%;
+        font: italic 700 18px Georgia;
+        letter-spacing: 0.2px;
+      }
+      #dial {
+        bottom: 3%;
+        right: 2%;
+        width: min(24vw, 265px);
+      }
+      #dot {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 23px;
+      }
+      #intro,
+      #garage {
+        inset: 0;
+        z-index: 20;
+        background: radial-gradient(
+          ellipse at 70% 96%,
+          #fb745e,
+          #952963 26%,
+          #201534 65%,
+          #09121e
+        );
+        padding: 9vh 8vw;
+      }
+      #intro h1 {
+        font: italic 900 10vw/0.89 Arial;
+        letter-spacing: -0.08em;
+        margin: 11vh 0 4vh;
+      }
+      #intro small {
+        color: #a4ffea;
+      }
+      progress {
+        display: block;
+        margin: 20px 0;
+        width: 38vw;
+        accent-color: #59fbe5;
+      }
+      #garage {
+        background: #080f20ee;
+        pointer-events: auto;
+        padding: 6vh 7vw;
+        backdrop-filter: blur(8px);
+        overflow: auto;
+      }
+      #garage h1 {
+        font: italic 900 46px Arial;
+        margin: 12px 0;
+      }
+      #garage {
+        overflow: auto;
+      }
+      #garage h3 {
+        font-size: 12px;
+        letter-spacing: 2px;
+        color: #8effe4;
+        text-transform: uppercase;
+      }
+      #rides,
+      #cast {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #list {
+        display: grid;
+        gap: 9px;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        margin: 22px 0;
+      }
+      button {
+        background: #42456066;
+        border: 1px solid #9495c34a;
+        color: white;
+        padding: 16px;
+        text-align: left;
+        cursor: pointer;
+        font: bold 14px Arial;
+        border-radius: 5px;
+      }
+      button.active,
+      button:hover,
+      button:focus {
+        background: #79ffe4;
+        color: #11172b;
+      }
+      #toast {
+        top: 14%;
+        width: 100%;
+        text-align: center;
+      }
+      [hidden],
+      .clean > body > *:not(canvas:last-of-type) {
+        display: none !important;
+      }
+
+      #collection {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 40;
+      }
+      #library {
+        position: absolute;
+        width: clamp(240px, 27vw, 400px);
+        padding: 3vh 1.8vw;
+        top: 0;
+        bottom: 0;
+        background: #101323f0;
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+      }
+      #filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 14px 0;
+      }
+      #filters button {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+      #files {
+        overflow: auto;
+        flex: 1;
+        margin-bottom: 12px;
+        scrollbar-color: #465271 #1a1c2a;
+      }
+      #files button {
+        width: 100%;
+        display: block;
+        margin-bottom: 4px;
+        overflow-wrap: anywhere;
+        padding: 12px;
+        text-transform: capitalize;
+      }
+      #assetInfo {
+        position: absolute;
+        bottom: 4%;
+        left: calc(clamp(240px, 27vw, 400px) + 4vw);
+        max-width: 62vw;
+      }
+      #assetTitle {
+        font: italic 900 clamp(19px, 2.3vw, 36px) Arial;
+        text-transform: capitalize;
+        margin: 7px 0;
+      }
+      #assetFile {
+        font: 12px monospace;
+        opacity: 0.84;
+        overflow-wrap: anywhere;
+      }
+      #applyAsset {
+        pointer-events: auto;
+        margin-top: 14px;
+        background: #7bffdf;
+        color: #0c1221;
+        padding: 11px 18px;
+      }
+
+      body.browsing > *:not(#collection):not(canvas:last-of-type) {
+        display: none;
+      }
+
+      #help,
+      #wheel,
+      #perf {
+        position: absolute;
+        pointer-events: none;
+        z-index: 14;
+      }
+      #help,
+      #wheel {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+      #help {
+        width: min(690px, 94vw);
+        padding: 32px 40px;
+        color: #fff;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #101924fa, #23152efa);
+        box-shadow: 0 0 0 100vmax #06082280;
+        border: 1px solid #ffffff42;
+        font-weight: 500;
+        font-size: clamp(12px, 2vh, 16px);
+      }
+      #help h2 {
+        font: italic 900 2em Arial;
+        margin: 0.3em 0 0.65em;
+      }
+      #help section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      #help p {
+        display: flex;
+        justify-content: space-between;
+        gap: 7px;
+        border-bottom: 1px solid #ffffff20;
+        padding: 0 0 0.53em;
+        margin: 0.53em 0;
+      }
+      #help span {
+        font-weight: 700;
+        color: #ffbc98;
+      }
+      #wheel {
+        width: min(65vh, 65vw);
+        aspect-ratio: 1;
+        background: radial-gradient(
+          circle,
+          #0a101ade 0 25%,
+          #7effe8 25% 25.5%,
+          #0e1221dc 26% 68%,
+          transparent 69%
+        );
+        border-radius: 50%;
+        box-shadow: 0 0 0 100vmax #0003;
+        display: grid;
+        place-content: center;
+        text-align: center;
+      }
+      .slot {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        font-size: clamp(10px, 1.85vh, 17px);
+        background: #161a28e8;
+        padding: 10px 16px;
+        border-radius: 30px;
+        white-space: nowrap;
+      }
+      .slot.chosen {
+        background: #75ffe0;
+        color: #0f1122;
+        text-shadow: none;
+      }
+      #toolName {
+        font: italic 900 clamp(14px, 3.4vh, 30px) Arial;
+      }
+      #perf {
+        top: 10%;
+        left: 3%;
+        font: 12px monospace;
+        background: #131726d9;
+        padding: 7px;
+        border-radius: 5px;
+      }
+
+      @media (max-width: 1100px) {
+        #place {
+          bottom: 12%;
+          font-size: 15px;
+        }
+        footer {
+          font-size: 12px;
+        }
+        kbd {
+          padding: 3px 5px;
+          margin: 0 4px 0 9px;
+        }
+      }
+      @media (max-width: 780px) {
+        #place {
+          display: none;
+        }
+        footer {
+          font-size: 11px;
+          bottom: 2%;
+        }
+      }
+      @media (max-height: 500px) {
+        #help {
+          font-size: 10px;
+          padding: 12px 24px;
+        }
+        #help h2 {
+          display: none;
+        }
+      }
+      #mode {
+        position: absolute;
+        left: 3%;
+        top: 9%;
+        pointer-events: none;
+        font-size: 11px;
+        letter-spacing: 1.7px;
+        color: #92ffe9;
+      }
+      #perf {
+        top: 13%;
+      }
+      #help {
+        max-height: 94vh;
+        overflow: auto;
+        pointer-events: auto;
+        padding: 18px 30px;
+      }
+      #help h2 {
+        font-size: 1.4em;
+        margin: 0.23em 0;
+      }
+      #help p {
+        font-size: clamp(10px, 1.73vh, 15px);
+        margin: 0.35em 0;
+        padding: 0 0 0.32em;
+      }
+      #toolName {
+        font-size: clamp(14px, 2.7vh, 28px);
+      }
+      body:has(#phone:not([hidden])) :is(#stats, #hint, #dial, #toast, #dot) {
+        visibility: hidden;
+      }
+      #phone {
+        position: absolute;
+        z-index: 18;
+        right: 5%;
+        top: 50%;
+        transform: translateY(-50%);
+        width: min(334px, 90vw);
+        max-height: 96vh;
+        overflow: auto;
+        border-radius: 35px;
+        border: 6px solid #090d18;
+        background: linear-gradient(150deg, #283957, #101623 67%);
+        padding: 17px 16px;
+        color: white;
+        box-shadow:
+          0 20px 80px #040611bf,
+          0 0 0 2px #8291aa;
+        text-shadow: none;
+      }
+      #phone .line,
+      #offers button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #phone .line {
+        margin: 0 6px;
+        font-size: 13px;
+      }
+      #phone h2 {
+        font: 900 italic 31px Arial;
+        letter-spacing: -1.5px;
+        margin: 11px 4px;
+      }
+      #phone small {
+        font-size: 10px;
+        letter-spacing: 1.35px;
+        display: block;
+      }
+      #phone #preview {
+        width: 100%;
+        height: auto;
+        border-radius: 13px;
+        display: block;
+        position: static;
+      }
+      #offers {
+        margin-top: 10px;
+        display: grid;
+        gap: 5px;
+      }
+      #offers button {
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: #ffffff0a;
+        border: 1px solid transparent;
+      }
+      #offers small {
+        color: #9dabc1;
+        margin-bottom: 3px;
+      }
+      #offers button:hover,
+      #offers button:focus,
+      #offers .picked {
+        color: #fff;
+        background: #62ffdb15;
+        border-color: #66ffdc;
+      }
+      #offers .picked small {
+        color: #73ffde;
+      }
+      #brief {
+        font:
+          600 13px/1.38 "Segoe UI",
+          sans-serif;
+        color: #d0d8ea;
+        margin: 12px 3px;
+        min-height: 37px;
+      }
+      #phone #confirm {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        background: #68ffe1;
+        color: #0e2431;
+        border-radius: 13px;
+        text-align: center;
+      }
+      #dismiss {
+        padding: 4px 7px;
+        border-radius: 8px;
+      }
+      #phone .legend {
+        text-align: center;
+        margin: 12px 0 0;
+        font-size: 10px;
+        color: #b5c4d6;
+      }
+      #objective,
+      #alert {
+        position: absolute;
+        pointer-events: none;
+        background: #0d172ae6;
+        border-radius: 9px;
+        padding: 10px 15px;
+        font-size: 13px;
+      }
+      #objective {
+        top: 21%;
+        left: 3%;
+        border-left: 3px solid #65ffda;
+      }
+      #objective small {
+        font-size: 10px;
+        color: #6dffdf;
+        display: block;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      #meters {
+        margin-left: 9px;
+      }
+      #nav {
+        display: inline-block;
+        margin-right: 8px;
+        color: #71ffda;
+      }
+      #alert {
+        top: 4%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 11px;
+        letter-spacing: 1.4px;
+        color: #ffd784;
+      }
+      #alert.danger {
+        color: #ff8596;
+      }
+      @media (max-height: 640px) {
+        #phone {
+          width: 287px;
+          padding: 12px;
+        }
+        #phone h2 {
+          margin: 7px 4px;
+          font-size: 24px;
+        }
+        #offers button {
+          padding: 6px 10px;
+        }
+        #brief {
+          margin: 7px 2px;
+        }
+        #phone .legend {
+          margin: 7px 0 0;
+        }
+      }
+      #crew,
+      #dialogue,
+      #swap {
+        position: absolute;
+        pointer-events: none;
+      }
+      #crew {
+        top: 12.6%;
+        left: 3%;
+        font-size: 11px;
+        color: #ebd3ff;
+        letter-spacing: 1.45px;
+      }
+      #crew.record {
+        color: #ffda8e;
+      }
+      #perf {
+        top: 16%;
+      }
+      #objective {
+        top: 23%;
+      }
+      #dialogue {
+        bottom: 16%;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 47vw;
+        text-align: center;
+        background: #0b1129dc;
+        padding: 9px 15px;
+        color: #fff4df;
+        border-radius: 7px;
+        font:
+          600 15px "Segoe UI",
+          sans-serif;
+      }
+      #swap {
+        inset: 0;
+        z-index: 12;
+        opacity: 0;
+        background: radial-gradient(ellipse, #78fdea44, #231b45dd);
+      }
+      #offers button:nth-child(5) {
+        grid-row: 1;
+        background: linear-gradient(108deg, #593750, #393459);
+      }
+      #offers button:nth-child(5) small {
+        color: #ffd2b8;
+      }
+      #phone #preview {
+        height: 61px;
+      }
+      #phone h2 {
+        margin: 7px 4px;
+      }
+      @media (max-height: 675px) {
+        #phone {
+          width: 315px;
+          padding: 11px;
+        }
+        #phone h2 {
+          font-size: 21px;
+        }
+        #phone #preview {
+          height: 44px;
+        }
+        #offers button {
+          padding: 5px 10px;
+        }
+        #brief {
+          margin: 6px 2px;
+          font-size: 12px;
+        }
+        #offers {
+          gap: 4px;
+        }
+      }
+      @media (max-height: 540px) {
+        #phone #preview {
+          display: none;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  <link href="/phase3.css" rel="stylesheet" /><link rel="stylesheet" href="/world.css"><link rel="stylesheet" href="/branding/launch.css"><link rel="stylesheet" href="/branding/catalog.css"></head>
+  <body>
+    <header><strong>GVA</strong> PRIME WORLD &nbsp; <span id="mapLabel">M · MAP</span><time id="localTime" aria-label="Device time"></time></header>
+    <aside id="stats"></aside>
+    <canvas id="map" width="260" height="260"></canvas>
+    <div id="vitals"></div>
+    <div id="place">Ocean Drive</div>
+    <canvas id="dial" width="265" height="198"></canvas>
+    <footer id="hint"></footer>
+
+    <div id="mode"></div>
+    <div id="crew"></div>
+    <div id="dialogue" hidden></div>
+    <div id="swap"></div>
+    <div id="alert" hidden></div>
+    <div id="objective" hidden>
+      <small id="job"></small><span id="nav">➤</span><span id="step"></span
+      ><b id="meters"></b>
+    </div>
+    <section id="phone" hidden aria-label="City phone"><div id="signal"><time></time><i></i><span>▂▄▆ 5G ▰</span></div>
+      <div class="line">
+        <small>PRIME &nbsp; / &nbsp; MOBILE</small><b id="balance"></b
+        ><button id="dismiss">✕</button>
+      </div>
+      <h2>Story &amp; jobs</h2>
+      <canvas id="preview" width="600" height="182"></canvas>
+      <div id="offers"></div>
+      <p id="brief"></p>
+      <button id="confirm">Accept job</button>
+      <div class="legend">
+        ↑ ↓ &nbsp; Choose &nbsp; · &nbsp; Enter &nbsp; Confirm &nbsp; · &nbsp; P
+        &nbsp; Close
+      </div>
+    </section>
+    <div id="perf" hidden></div>
+    <div id="wheel" hidden>
+      <div id="toolName"></div>
+      <small id="release">RELEASE TAB</small>
+    </div>
+    <section id="help" hidden>
+      <small><b>GVA &nbsp; / &nbsp; PRIME WORLD</b> &nbsp; &nbsp; PAUSED</small>
+      <h2>Controls</h2>
+      <section>
+        <div>
+          <b>ON FOOT</b>
+          <p>Move / walk<span>WASD / Alt</span></p>
+          <p>First person<span>Z</span></p>
+          <p>Gestures<span>Hold Y</span></p>
+          <p>Wave / hands up<span>J / X</span></p>
+          <p>Holster / punch<span>0 / E</span></p>
+          <p>Combat roll<span>Aim + Space</span></p>
+          <p>Swap shoulder<span>U</span></p>
+          <p>Walk / Run<span>W / Shift + W</span></p>
+          <p>Stealth toggle<span>Ctrl</span></p>
+          <p>Jump / vault<span>Space</span></p>
+          <p>Take cover<span>Q</span></p>
+          <p>Aim / fire<span>RMB / LMB</span></p>
+          <p>Reload<span>R</span></p>
+          <p>Weapon wheel<span>Hold Tab</span></p>
+          <p>Switch<span>Scroll / 1–6</span></p>
+        </div>
+        <div>
+          <b>WORLD</b>
+          <p>Map<span>M / F4</span></p><p>Change model<span>G / B</span></p><p>Switch on foot<span>K</span></p>
+          <p>Story / camera<span>P, 5, Enter / I</span></p>
+          <p>Phone / jobs<span>P or ↑</span></p>
+          <p>Greet / taunt<span>H / N</span></p>
+          <p>Surrender near police<span>X</span></p>
+          <b>DRIVING</b>
+          <p>Terminal departures<span>F</span></p><p>Airport / port course<span>J</span></p><p>Plane climb / descend<span>↑ / ↓</span></p>
+          <p>Tank turret / cannon<span>Q E / LMB</span></p>
+          <p>Accelerate / brake<span>W / S</span></p>
+          <p>Steer<span>A / D</span></p>
+          <p>Handbrake<span>Space</span></p>
+          <p>Horn<span>E</span></p><p>Low / high / off<span>H</span></p>
+          <p>Boost<span>Shift</span></p>
+          <p>Toggle manual<span>O</span></p>
+          <p>Manual shifts<span>Q / E</span></p>
+          <p>Garage / locations / models<span>G / L / B</span></p>
+          <p>Recover / Settings<span>R / Esc</span></p>
+        </div>
+      </section>
+      <p>
+        Enter or exit <span>Enter</span> Camera <span>V</span> Look back
+        <span>Hold C</span>
+      </p>
+      <p>
+        Graphics &amp; restart <span>F2</span> FPS <span>F3</span> HUD
+        <span>F6</span>
+      </p>
+      <small
+        >F1 &nbsp; RESUME &nbsp; · &nbsp; CLICK TO CAPTURE MOUSE &nbsp; · &nbsp;
+        ESC TO RELEASE</small
+      >
+    </section>
+    <div id="toast"></div>
+    <div id="dot" hidden>+</div>
+    <dialog id="rotateGate" aria-labelledby="rotateTitle">
+<img src="/branding/steering.png" alt="GVA Prime World">
+<h2 id="rotateTitle">Rotate to landscape</h2>
+<p id="rotateTip">Turn your device sideways to play.</p>
+<button id="rotateNow">Use landscape</button>
+</dialog>
+<section id="intro" aria-label="GVA Prime World">
+<div id="film" hidden>
+<video id="opening" playsinline preload="none"></video>
+<div class="filmButtons"><button id="skipFilm">Skip intro →</button></div>
+</div>
+ <div class="skyline"></div>
+ <div class="launchPanel">
+ <div class="tip"><strong>TIP OF THE DAY</strong><div>Press L for cities, airports and spaceports.</div></div>
+ <div class="connect">
+ <div id="message" role="status">Connecting to Prime World…</div>
+ <div class="track"><progress id="bar" aria-label="World loading" max="100" value="2"></progress></div>
+ <div class="wait">Please wait, do not close the game. Joining Prime World</div>
+ <div id="steps"><span>Connecting</span><span>Loading assets</span><span>Initializing world</span></div>
+ </div>
+ <div id="chooseMode" hidden role="group" aria-label="Choose a game mode">
+<button data-mode="sandbox" aria-pressed="true">Sandbox<span>Explore the world freely</span></button>
+<button data-mode="story" aria-pressed="false">Story Mode<span id="resumeChapter"></span></button>
+<button id="begin"><span class="keyLabel">Enter to continue →</span><span class="tapLabel">Tap to continue →</span></button>
+</div></div>
+ </section>
+    <section id="garage" hidden>
+      <div class="catalogTop"><img src="/branding/steering.png" alt="GVA"><h1 id="catalogTitle">Garage</h1><button id="back">Close ×</button></div>
+      <div id="showcase">
+        <canvas id="catalogView" width="820" height="492"></canvas>
+        <small id="previewKind"></small><h2 id="previewName"></h2>
+        <div id="status" role="status"></div>
+        <button id="confirmItem">Select</button>
+      </div>
+      <div id="catalogOptions">
+        <input type="search" id="catalogSearch" autocomplete="off" aria-label="Search" placeholder="Search">
+        <div id="catalogScroll">
+          <section id="destinations"><h3>Destinations &amp; transport</h3><div id="rides"></div></section>
+          <section id="modelsPanel"><h3>Cars</h3><div id="list"></div><h3>Characters</h3><div id="cast"></div></section>
+          <p id="noMatch" hidden>No matches</p>
+        </div>
+      </div>
+    </section>
+    <section id="collection" hidden>
+      <div id="library">
+        <small id="count"></small>
+        <div id="filters"></div>
+        <div id="files"></div>
+        <button id="closeCollection">B &nbsp; · &nbsp; Back to street</button>
+      </div>
+      <div id="assetInfo">
+        <small
+          ><b id="assetRole"></b> &nbsp; · &nbsp; Drag to rotate &nbsp; · &nbsp;
+          Scroll to zoom</small
+        >
+        <div id="assetTitle"></div>
+        <div id="assetFile"></div>
+        <button id="applyAsset" hidden></button>
+      </div>
+    </section>
+    <section id="atlas" hidden></section>
+<script src="/vfx/effekseer.js"></script>
+<script src="/branding/screen.js"></script><script src="/branding/entry.js"></script>
+<script type="module">
+  await window.loadingCue;
+  // Paint the progress panel before the engine starts decoding assets.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  import("./main.js").catch(error => {
+    console.error(error);
+    document.getElementById("message").textContent = "Loading failed — " + error.message;
+  });
+</script>
+  </body>
+</html>

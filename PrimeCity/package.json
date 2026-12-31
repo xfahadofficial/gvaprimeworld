@@ -1,0 +1,37 @@
+{
+  "name": "gva-prime-world",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.mjs",
+    "test:travel": "node tests/aviation.mjs lite && node tests/coast.mjs lite",
+    "cache:rooflines": "node pipeline/rooflines.mjs",
+    "check": "node tests/flightRig.mjs && node tests/headlights.mjs && node tests/burj.mjs && node tests/intersections.mjs && node tests/escape.mjs && node tests/road-speed.mjs && node tests/feedback.mjs && node tests/airfields.mjs && node tests/navigation.mjs && node tests/bends.mjs && node tests/kerbs.mjs && node tests/world.mjs && node tests/check.mjs && node tests/alignment.mjs && node tests/story.mjs && node dispatch.test.mjs && node handling.test.mjs && node tests/jolt.mjs && node tests/vehicles.mjs && node tests/justice.mjs && node tests/characters.mjs && node tests/race.mjs && node tests/patrol.mjs && node tests/racers.mjs && node tests/metro.mjs",
+    "test:districts": "node tests/districts.mjs lite",
+    "test:seats": "node tests/seating.mjs lite 0 && node tests/seating.mjs lite 12 && node tests/seating.mjs lite rides",
+    "test:mobile": "node tests/mobile.mjs lite",
+    "test:boost": "node tests/driver.mjs lite --boost",
+    "test:driver": "node tests/driver.mjs high --routes",
+    "test:streets": "node tests/streets.mjs high && node tests/venues.mjs high",
+    "test:regions": "node tests/metro.mjs && node tests/regions.mjs high",
+    "test:phase6": "node tests/world6.mjs lite && node tests/world6.mjs high",
+    "test:browser": "node tests/live.mjs lite && node tests/live.mjs high && node tests/sight.mjs && node tests/rides.mjs && node tests/hills.mjs && node tests/phase3.mjs && node tests/phase3.mjs high && node tests/route-check.mjs && node tests/bay.mjs && node tests/interiors.mjs && node tests/patrol-live.mjs && node tests/race-live.mjs && node tests/beach.mjs",
+    "start": "node server.mjs",
+    "test:world": "node tests/phase5.mjs lite && node tests/phase5.mjs high",
+    "cache:world": "node pipeline/world.mjs",
+    "cache:lite": "node pipeline/lite.mjs"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "jolt-physics": "1.1.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "sharp": "0.35.6"
+  }
+}
