@@ -1,3 +1,4 @@
+import { steeringAngle } from "./column.js";
 import { holdWheel } from "./hands.js";
 import { buildDecks } from "./decks.js";
 import { T, renderer, canvas } from "../core.js";
@@ -189,6 +190,9 @@ export function drawCabin(d, hands, nativeCab = false) {
     silver.color.setHSL(hue, 0.18, 0.63);
     mint.color.setHSL(hue, 0.9, 0.68);
   }
+  // Native cabins already contain the wheel. Keep the invisible steering
+  // transform for the GLB hands without rendering a second rim or badge.
+  wheel.visible = !nativeCab;
   dashboard.visible = !special && !nativeCab;
   for (const m of carRim) m.visible = !special;
   updateDeck(d);
@@ -205,7 +209,7 @@ export function drawCabin(d, hands, nativeCab = false) {
   wheel.rotation.set(
     -0.2,
     0,
-    air ? d.turn * 0.52 : 0.82 * Math.tanh((d.steer ?? d.turn ?? 0) * 3.3),
+    air ? d.turn * 0.52 : steeringAngle(d),
     "XYZ",
   );
   if (currentHands !== hands) {

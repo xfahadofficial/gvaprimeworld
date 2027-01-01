@@ -1,3 +1,5 @@
+import { turnSteering } from "./rendering/column.js";
+import { riderView } from "./rendering/rider.js";
 import { holiday } from "./holidays.js";
 import { roadUI, roadTick } from "./roadHud.js";
 import { registerDoor, galleryCamera, towerStart } from "./terrain/gallery.js";
@@ -1000,11 +1002,13 @@ function frame(now) {
   rotateEarth(dt, p, s.ride);
   const shuttleCab = !!s.ride?.space && s.ride.view === 2;
   document.body.classList.toggle("shuttleCab", shuttleCab);
+  const helmet = riderView(s.ride, keys.KeyC);
   const cab = interior(s, keys),
     exterior = mount || car;
   document.body.classList.toggle("inCab", cab);
   const nativeCab =
     cab && (!s.ride || (s.ride.kind === "traffic" && s.ride.supercar));
+  if (s.inside && (!s.ride || s.ride.kind === "traffic")) turnSteering(exterior, s.ride || d);
   if (cab) {
     exterior.visible = nativeCab;
     camera.quaternion.copy(exterior.quaternion);
@@ -1050,7 +1054,7 @@ function frame(now) {
     exterior.visible = true;
     flightDeck(s.ride);
   } else if (cab) drawCabin(s.ride || d, cockpitHands(), nativeCab);
-  else if (!s.tower) drawView(dt, s);
+  else if (!helmet && !s.tower) drawView(dt, s);
   if (cab) exterior.visible = true;
   if (mount) {
     mount.position.copy(ridePos);

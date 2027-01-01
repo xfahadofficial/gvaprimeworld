@@ -1,3 +1,4 @@
+import { connectSteering } from "./rendering/column.js";
 import { emitter as indicatorLight } from "./rendering/light.js";
 import { headlights, beamNames } from "./rendering/headlights.js";
 import { bindShell } from "./damage.js";
@@ -87,6 +88,7 @@ function mount(m, id) {
   m.position.set(0, -0.545, 0);
   m.rotation.set(0, 0, 0);
   car.add(m);
+  connectSteering(car);
   car.updateMatrixWorld(true);
   for (const [i, w] of wheels.entries()) {
     w.hub = null;

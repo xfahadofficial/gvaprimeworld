@@ -14,7 +14,7 @@ export const V = T.Vector3,
   renderer = new T.WebGLRenderer({
     // The HDR pass resolves to a fullscreen triangle. MSAA on the output
     // buffer only adds memory and a redundant resolve on these profiles.
-    antialias: lite && (navigator.deviceMemory || 8) >= 4,
+    antialias: false, // Keep Lite off multisampled buffers on low-memory GPUs.
     powerPreference: "high-performance",
   });
 world.timestep = 1 / 60;

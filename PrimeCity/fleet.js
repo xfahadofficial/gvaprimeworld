@@ -1,3 +1,4 @@
+import { bindColumn } from "./rendering/column.js";
 import { detail } from "./detail.js";
 import { dress } from "./rendering/materials.js";
 import { alignVehicle, bindWheels, fallbackCar } from "./pipeline/vehicle.js";
@@ -173,6 +174,7 @@ export async function vehicle(id, parked = false) {
     m.userData.wheelNames = bindWheels(m, explicit);
   } else m.userData.wheelNames = explicit;
   if (id === 0 || meta) batchChassis(m, m.userData.wheelNames.filter(Boolean));
+  bindColumn(m, id);
   if (meta) {
     const count = m.userData.wheelNames.filter(Boolean).length;
     m.userData.report =

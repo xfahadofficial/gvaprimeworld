@@ -73,10 +73,31 @@ try {
   });
   console.log("Imported Burj radius and height", envelope);
   assert(envelope[0] < 48 && Math.abs(envelope[1] - 828) < 0.1);
+  await key("Enter");
+  await p.waitForFunction(() => q.state.inside);
+  for (let i = 1; i <= 3; i++) {
+    await key("v");
+    await p.waitForFunction(view => q.state.view === view, i);
+  }
+  for (const [input, sign] of [["a", 1], ["d", -1]]) {
+    await p.keyboard.down(input);
+    await p.waitForFunction(
+      sign => q.car.getObjectByName("SteeringRim")?.rotation.z * sign > .42,
+      sign,
+    );
+    await shot("steer-" + input);
+    await p.keyboard.up(input);
+    await p.waitForFunction(
+      () => Math.abs(q.car.getObjectByName("SteeringRim").rotation.z) < .02,
+    );
+  }
+  await key("Enter");
+  await p.waitForFunction(() => !q.state.inside && !q.state.transitioning);
+  await wait(850);
   const bikes = await p.evaluate(() =>
-    q.rides.filter((x) => x.kind === "bike" && x.top).map((x) => x.name),
+    q.rides.filter((x) => x.kind === "bike").map((x) => x.name),
   );
-  assert.equal(bikes.length, 4);
+  assert.equal(bikes.length, 5);
   for (const name of bikes) {
     await key("l");
     await p.locator("#rides button", { hasText: name }).first().click();
@@ -101,8 +122,21 @@ try {
     await p.waitForFunction(() => q.state.ride.speed < 4);
     await p.keyboard.up("Space");
     await key("v");
+    await p.waitForFunction(() => q.state.ride.view === 1);
+    await key("v");
+    await p.locator("#riderMeter").waitFor({ state: "visible" });
+    assert(
+      await p.evaluate(
+        () =>
+          !q.hero.visible &&
+          q.camera.position.distanceTo(q.state.ride.root.position) < 1.6,
+      ),
+    );
     await wait(350);
+    assert(await p.evaluate(() => !q.renderer.getContext().isContextLost()));
     await shot(name.split(" ").join("-"));
+    await key("v");
+    await p.locator("#riderMeter").waitFor({ state: "hidden" });
     await key("Enter");
     await p.waitForFunction(() => !q.state.inside);
     await wait(500);
@@ -115,7 +149,7 @@ try {
   assert.equal(new Set(mixes.map(([a]) => a.order)).size, 3);
   for (const [idle, gas] of mixes)
     assert(gas.level > idle.level && gas.cutoff > idle.cutoff);
-  console.log("PASS 4 bikes and 3 engine profiles");
+  console.log("PASS 5 bikes and 3 engine profiles");
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

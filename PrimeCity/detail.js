@@ -44,7 +44,7 @@ export function detail(root, far) {
   if (root.userData.distanceLOD === far) return;
   root.userData.distanceLOD = far;
   root.traverse((m) => {
-    if (!m.isMesh) return;
+    if (!m.isMesh || m.parent?.name === "SteeringRim") return;
     if (!full.has(m)) full.set(m, m.geometry);
     m.geometry = far ? lod(full.get(m), far === "driver") : full.get(m);
     m.castShadow = far !== true;
