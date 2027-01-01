@@ -521,11 +521,11 @@ body.racingUI:has(#pads:not([hidden])) #condition {
   font-size: 9px;
 }
 body.racingUI:has(#pads:not([hidden])) #worldMusic {
-  top: auto !important;
-  bottom: 7vh !important;
-  left: 52% !important;
-  right: auto !important;
-  transform: translateX(-50%);
+  top: 24vh !important;
+  bottom:auto !important;
+  left: auto !important;
+  right: max(3vw,env(safe-area-inset-right)) !important;
+  transform: none;
 }
 body.racingUI #worldMusic {
   top: 23vh;
@@ -575,3 +575,5 @@ body.racingUI.leftDrive #pads [data-code="KeyW"] {
   right: auto;
   left: calc(3vw + clamp(50px, 16vh, 120px) + 8px);
 }
+
+body.racingUI:has(#pads:not([hidden])) #worldMusic .reveal{font-size:10px;padding:4px 9px}

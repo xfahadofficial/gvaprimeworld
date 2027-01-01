@@ -112,7 +112,7 @@
   padding-right: 6px;
   touch-action: pan-y;
 }
-#garage :is(#rides, #cast, #list) {
+#garage :is(#rides, #cast, #list, #bikes) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 6px;

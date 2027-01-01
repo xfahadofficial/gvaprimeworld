@@ -479,12 +479,13 @@ export function partnerMap(ctx) {
   ctx.fill();
 }
 // Seat the selected rig for rendering without moving the on-foot collider.
-const seatedRotation = new T.Quaternion(),
+const priorPosition = new V(), seatedRotation = new T.Quaternion(),
   seatOffset = new V(),
   priorScale = new V();
 let priorVisibility = false;
 export function showDriver(root, seat, turn, dt, bike = false) {
   priorVisibility = hero.visible;
+  priorPosition.copy(hero.position);
   seatedRotation.copy(hero.quaternion);
   priorScale.copy(hero.scale);
   hero.visible = true;
@@ -506,6 +507,7 @@ export function showDriver(root, seat, turn, dt, bike = false) {
   });
 }
 export function hideDriver() {
+  hero.position.copy(priorPosition);
   hero.visible = priorVisibility;
   heroShadow.visible = true;
   hero.quaternion.copy(seatedRotation);

@@ -83,7 +83,7 @@ export const fleet = [
     "BMW 330i",
     "bmw_g20_330i.glb",
     4.71,
-    Math.PI,
+    0,
     // The numbered wheel nodes are empty rig controls. Fit the visible meshes.
   ],
   ["McLaren 720S GT3", "mclaren_720s_gt3_inception_racing.glb", 4.76, Math.PI],
@@ -114,6 +114,10 @@ export const fleet = [
     { length: 4.63 },
   ],
 ];
+// Preserve IDs used by saved games and parking slots. Single-seaters cannot
+// accept a left-side driver. Super Car has only an opaque exterior shell.
+// The 720S includes a fixed driver, and P1 GTR obstructs the windscreen.
+for (const id of [13, 14, 15, 20, 21, 22]) fleet[id].unlisted = true;
 export const weapons = [
   ["Bizon", assets.gun, 0.72, Math.PI / 2, 30, 0.1],
   ["AK-47", "ak-47s.glb", 0.92, 0, 30, 0.135],
@@ -130,7 +134,7 @@ export async function vehicle(id, parked = false) {
     m = meta
       ? alignVehicle(await raw(file), meta)
       : await model(
-          id === 21 || (parked && [2, 4, 5].includes(id))
+          parked && [2, 4, 5, 21].includes(id)
             ? "cache/park-" + id + ".glb"
             : file,
           "z",

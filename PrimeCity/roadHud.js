@@ -4,7 +4,7 @@ const ui = document.createElement("section");
 ui.id = "roadHud";
 ui.hidden = true;
 ui.innerHTML =
-  '<canvas width="480" height="440"></canvas><div><small>DRIFT POINTS</small><b>0</b></div><button aria-label="Pause">Ⅱ</button><div><small>TIME LEFT</small><b>60 SEC</b></div><canvas width="480" height="260"></canvas><aside><span></span><i></i></aside>';
+  '<canvas width="480" height="440"></canvas><div><small>DRIFT POINTS</small><b>0</b></div><button class="primePause" aria-label="Pause" title="Pause (Esc)"></button><div><small>TIME LEFT</small><b>60 SEC</b></div><canvas width="480" height="260"></canvas><aside><span></span><i></i></aside>';
 document.body.append(ui);
 const [speed, rev] = ui.querySelectorAll("canvas"),
   [points, remaining] = ui.querySelectorAll("b");

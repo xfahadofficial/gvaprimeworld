@@ -6,7 +6,7 @@ document.head.append(style);
 const root = document.createElement("div");
 root.id = "worldMusic";
 root.innerHTML = `
-<button class="reveal" aria-controls="primePlaylist" aria-expanded="false" title="Playlist (;)">♫ Music</button>
+<button class="reveal" aria-controls="primePlaylist" aria-expanded="false" title="Playlist (M)">♫ Music</button>
 <section id="primePlaylist" hidden aria-label="Music player">
   <strong>PRIME RADIO</strong><output aria-live="polite"></output>
   <div class="buttons">
@@ -17,10 +17,9 @@ root.innerHTML = `
   <label>Volume <input type="range" min="0" max="100"></label>
   <select aria-label="Playlist"></select>
   <div class="tracks"></div>
-  <nav class="spotifyLinks" aria-label="Open Spotify outside the game">
-    <a href="https://open.spotify.com/collection/playlists" target="_blank" rel="noopener noreferrer">My Spotify playlists ↗</a>
-    <a href="https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2Fcollection%2Fplaylists" target="_blank" rel="noopener noreferrer">Sign in on Spotify ↗</a>
-  </nav>
+  <nav class="spotifyLinks" aria-label="Spotify">
+    <a href="spotify:collection:playlists">Open Spotify app ↗</a>
+  </nav><small class="spotifyHint" hidden>Spotify app required. Local tracks work offline.</small>
   <small>Drop music in audio/ · Folders become stations</small>
 </section>`;
 document.body.append(root);
@@ -57,7 +56,9 @@ function status() {
   title.textContent = current.name;
   toggle.textContent = player.paused ? "♫ Music" : "♫ On air";
   toggle.classList.toggle("onAir", !player.paused);
-  play.textContent = player.paused ? "Play" : "Pause";
+  play.dataset.action = player.paused ? "play" : "pause";
+  play.setAttribute("aria-label", player.paused ? "Play" : "Pause");
+  play.textContent = "";
   for (const b of tracks.children)
     b.setAttribute("aria-pressed", b.dataset.url === current.url);
 }
@@ -170,6 +171,7 @@ window.addEventListener(
       Slash: pauseOrPlay,
       BracketLeft: () => step(-1),
       BracketRight: () => step(1),
+      KeyM: e.shiftKey ? undefined : () => show(panel.hidden),
       Semicolon: () => show(panel.hidden),
     }[e.code];
     if (action) {
@@ -217,6 +219,15 @@ window.addEventListener(
   { once: true },
 );
 
-find(".spotifyLinks").addEventListener("click", e => {
-  if (e.target.closest("a")) player.pause();
+find(".spotifyLinks").addEventListener("click", (e) => {
+  if (!e.target.closest("a")) return;
+  if (window.chrome?.webview && location.hostname === "primeworld.example") {
+    e.preventDefault();
+    window.chrome.webview.postMessage("spotify-library");
+  }
+  find(".spotifyHint").hidden = false;
+  // Leave playback alone if no Spotify handler accepts the link.
+  const pause = () => player.pause();
+  window.addEventListener("blur", pause, { once: true });
+  setTimeout(() => window.removeEventListener("blur", pause), 3500);
 });

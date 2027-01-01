@@ -50,7 +50,7 @@ let activeModel, tail;
 const blinkers = [];
 
 function mount(m, id) {
-  detail(m, lite || (navigator.deviceMemory || 8) <= 8 ? "driver" : false);
+  detail(m, lite ? "driver" : false);
   activeModel = m;
   selection = id;
   tail = m.getObjectByName(
@@ -113,7 +113,12 @@ function mount(m, id) {
   tailLight.position.z = length / 2 + 0.42;
 }
 export async function selectCar(id) {
+  if (fleet[id]?.unlisted) throw Error("Left-hand cockpit required");
   const m = await vehicle(id);
+  if (m.userData.fallback) {
+    release(m);
+    throw Error("Missing car interior");
+  }
   release(activeModel);
   mount(m, id);
   return m.userData.report || (m.userData.fallback ? "Fallback car" : null);

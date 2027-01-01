@@ -303,6 +303,12 @@ destinations.then(() => {
         el("status").textContent = err.message;
       }
     };
+    if (r.kind === "bike") {
+      const garageBike = button.cloneNode(true);
+      catalog(garageBike, { ride: r });
+      garageBike.onclick = button.onclick;
+      el("bikes").append(garageBike);
+    }
     if (r.space) el("rides").prepend(button);
     else el("rides").append(button);
   }
@@ -340,9 +346,13 @@ function showEntries(characters = roster) {
     cast.append(b);
   }
   el("list").replaceChildren();
+  let listed = 0;
   for (const [i, [name]] of fleet.entries()) {
     const btn = document.createElement("button");
-    btn.textContent = String(i + 1).padStart(2, "0") + "    /    " + name;
+    btn.textContent =
+      String(fleet[i].unlisted ? 0 : ++listed).padStart(2, "0") +
+      "    /    " +
+      name;
     btn.hidden = !!fleet[i].unlisted;
     btn.classList.toggle("active", i === selection);
     if (fleet[i][5]?.error) btn.textContent += " · fallback";
@@ -993,17 +1003,27 @@ function frame(now) {
   const cab = interior(s, keys),
     exterior = mount || car;
   document.body.classList.toggle("inCab", cab);
+  const nativeCab =
+    cab && (!s.ride || (s.ride.kind === "traffic" && s.ride.supercar));
   if (cab) {
-    exterior.visible = false;
+    exterior.visible = nativeCab;
     camera.quaternion.copy(exterior.quaternion);
-    camera.rotateX(s.ride?.kind === "plane" ? -0.145 : -0.055);
+    camera.rotateX(
+      nativeCab ? -0.09 : s.ride?.kind === "plane" ? -0.145 : -0.055,
+    );
+    if (nativeCab) {
+      camera.fov = 76;
+      camera.updateProjectionMatrix();
+    }
     const [x, y, z, scale] = seatFor(s.ride, fleet[selection][0]);
     camera.position
       .copy(p)
       .add(
-        new V(x, y + 1.41 * scale, z - 0.13).applyQuaternion(
-          exterior.quaternion,
-        ),
+        new V(
+          x,
+          y + (nativeCab ? 1.2 : 1.41) * scale,
+          z + (nativeCab ? -0.04 : -0.13),
+        ).applyQuaternion(exterior.quaternion),
       );
   }
   const seated =
@@ -1029,7 +1049,7 @@ function frame(now) {
   if (shuttleCab) {
     exterior.visible = true;
     flightDeck(s.ride);
-  } else if (cab) drawCabin(s.ride || d, cockpitHands());
+  } else if (cab) drawCabin(s.ride || d, cockpitHands(), nativeCab);
   else if (!s.tower) drawView(dt, s);
   if (cab) exterior.visible = true;
   if (mount) {

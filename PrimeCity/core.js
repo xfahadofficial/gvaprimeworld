@@ -124,17 +124,19 @@ const loader = new GLTFLoader().register(legacyDiffuse).register((parser) => {
       const blob = new Blob([bytes], { type: src.mimeType });
       const opts = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
       let bmp = await createImageBitmap(blob, opts);
-      const limit = parser.options.path?.includes("world/")
-        ? 256
-        : parser.options.path?.includes("cache/park")
-          ? 320
-          : lite
-            ? 384
-            : high && navigator.deviceMemory > 8
-              ? 768
-              : (navigator.deviceMemory || 8) <= 8
-                ? 512
-                : 768;
+      const limit = !lite
+        ? renderer.capabilities.maxTextureSize
+        : parser.options.path?.includes("world/")
+          ? 256
+          : parser.options.path?.includes("cache/park")
+            ? 320
+            : lite
+              ? 384
+              : high && navigator.deviceMemory > 8
+                ? 768
+                : (navigator.deviceMemory || 8) <= 8
+                  ? 512
+                  : 768;
       const ratio = limit / Math.max(bmp.width, bmp.height);
       if (ratio < 1) {
         const smaller = await createImageBitmap(bmp, {
@@ -148,7 +150,7 @@ const loader = new GLTFLoader().register(legacyDiffuse).register((parser) => {
       }
       const t = new T.Texture(bmp);
       t.anisotropy = lite
-        ? 1
+        ? Math.min(4, renderer.capabilities.getMaxAnisotropy())
         : Math.min(8, renderer.capabilities.getMaxAnisotropy());
       t.needsUpdate = true;
       return t;
@@ -172,7 +174,6 @@ export async function raw(file) {
   // on all profiles. Budget vehicle geometry separately from lighting.
   const optimized =
     lite ||
-    (navigator.deviceMemory || 8) <= 8 ||
     cache[file] === "cache/lite/0.glb" ||
     cache[file] === "cache/lite/1.glb";
   const { scene: root, animations } = await loader.loadAsync(
@@ -180,7 +181,7 @@ export async function raw(file) {
   );
   // Lite retains albedo, normal maps and metal/roughness. Collapse optional
   // clearcoat, transmission and specular shader permutations on older GPUs.
-  if (lite || (navigator.deviceMemory || 8) <= 8) {
+  if (lite) {
     const shared = new Map();
     function simplify(m) {
       if (!m?.isMeshPhysicalMaterial) return m;

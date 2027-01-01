@@ -168,7 +168,7 @@ export function interior(s, keys) {
       : s.view === 3)
   );
 }
-export function drawCabin(d, hands) {
+export function drawCabin(d, hands, nativeCab = false) {
   const air = d.kind === "plane",
     marine = d.kind === "boat",
     special = air || marine;
@@ -189,11 +189,11 @@ export function drawCabin(d, hands) {
     silver.color.setHSL(hue, 0.18, 0.63);
     mint.color.setHSL(hue, 0.9, 0.68);
   }
-  dashboard.visible = !special;
+  dashboard.visible = !special && !nativeCab;
   for (const m of carRim) m.visible = !special;
   updateDeck(d);
   wheel.position.set(
-    0,
+    nativeCab ? -0.022 : 0,
     air ? -0.377 : marine ? -0.37 : -0.342,
     special ? -1.04 : -1,
   );
@@ -218,7 +218,7 @@ export function drawCabin(d, hands) {
     gear = d.reverse ? "R" : d.gear || 1,
     rpm = Math.round(d.rpm / 100),
     label = [speed, gear, rpm, d.boost].join();
-  if (!special && previous !== label + model) {
+  if (!nativeCab && !special && previous !== label + model) {
     previous = label + model;
     ctx.fillStyle = race ? "#130914" : "#060e16";
     ctx.fillRect(0, 0, 768, 224);

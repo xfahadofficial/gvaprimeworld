@@ -1,4 +1,4 @@
-import {climate} from "./rendering/climate.js";
+import { climate } from "./rendering/climate.js";
 import { touchControls } from "./touch.js";
 let updateTouch;
 import { quality } from "./quality.js";
@@ -50,14 +50,14 @@ export function setupDashboard(
     <h2>Game settings</h2>
     <label>Weather<select id="weatherMode"><option value="auto">Dynamic</option><option value="clear">Clear</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="mist">Mist</option></select></label>
     <label>Frame limit <select id="fpsCap">${[0, 24, 30, 40, 45, 60, 75, 90, 120, 144, 165, 240].map((f) => '<option value="' + f + '">' + (f ? f + " FPS" : "Unlimited") + "</option>").join("")}</select></label>
-    <label>Graphics <select id="gfx"><option value="auto">Auto</option><option value="lite">Lite</option><option value="high">High</option></select></label>
+    <label>Graphics <select id="gfx"><option value="auto">Auto</option><option value="lite">Lite</option><option value="high">High · Original textures</option></select></label>
     <button id="applyGfx" hidden>Reload with new graphics</button>
     <label>Performance monitor <input type="checkbox" id="showStats"></label>
     <label>Look speed <input type="range" min=".3" max="2" step=".1" id="lookGain"></label>
     <label>Mobile controls <input type="checkbox" id="mobileMode"></label>
     <label>Button size <input type="range" min="38" max="72" id="padSize"></label>
     <label>Sound effects<input type="range" id="effectsLevel" min="0" max="100"></label><label>Voiceovers<input id="narrate" type="checkbox"></label><form id="cmd"><label>Console <input id="command" autocomplete="off" placeholder="Type help"></label><output id="reply">help · fps · position · vehicle · resume</output></form>
-    <button id="continueGame">Resume &nbsp; / &nbsp; Esc</button>
+    <button id="continueGame" class="primePlay">Resume</button>
   </dialog>
   <div id="driveDeck" hidden>
     <svg viewBox="-32 -32 64 64" stroke="currentColor" fill="none" stroke-width="5">
@@ -65,7 +65,7 @@ export function setupDashboard(
     </svg>
     <div><b></b><br>W S &nbsp; Power / brake<br>Shift &nbsp; Boost &nbsp; · &nbsp; R &nbsp; Recover</div>
   </div>
-  <div id="pads" hidden><div class="padLeft"></div><div class="padRight"></div><button id="gearMenu">☰</button></div>`,
+  <div id="pads" hidden><div class="padLeft"></div><div class="padRight"></div><button id="gearMenu" class="primePause" aria-label="Pause"></button></div>`,
   );
   const el = (id) => document.getElementById(id);
   panel = el("options");
@@ -131,10 +131,15 @@ export function setupDashboard(
   gfx.value = quality.mode;
   gfx.onchange = () => (el("applyGfx").hidden = gfx.value === quality.mode);
   el("applyGfx").onclick = () => (location.search = "?" + gfx.value);
-  const weather=el("weatherMode");
-  weather.value=new URLSearchParams(location.search).get("weather")||pref("weather","auto")
-  climate.mode=weather.value||"auto"
-  weather.onchange=()=>{climate.mode=weather.value;save("weather",weather.value)}
+  const weather = el("weatherMode");
+  weather.value =
+    new URLSearchParams(location.search).get("weather") ||
+    pref("weather", "auto");
+  climate.mode = weather.value || "auto";
+  weather.onchange = () => {
+    climate.mode = weather.value;
+    save("weather", weather.value);
+  };
   const cap = el("fpsCap");
   cap.value = quality.frameCap;
   cap.onchange = () => {

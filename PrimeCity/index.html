@@ -674,7 +674,7 @@
     </script>
   <link href="/phase3.css" rel="stylesheet" /><link rel="stylesheet" href="/world.css"><link rel="stylesheet" href="/branding/launch.css"><link rel="stylesheet" href="/branding/catalog.css"></head>
   <body>
-    <header><strong>GVA</strong> PRIME WORLD &nbsp; <span id="mapLabel">M · MAP</span><time id="localTime" aria-label="Device time"></time></header>
+    <header><strong>GVA</strong> PRIME WORLD &nbsp; <span id="mapLabel">F4 · MAP   /   M · MUSIC</span><time id="localTime" aria-label="Device time"></time></header>
     <aside id="stats"></aside>
     <canvas id="map" width="260" height="260"></canvas>
     <div id="vitals"></div>
@@ -792,7 +792,7 @@
  <div id="chooseMode" hidden role="group" aria-label="Choose a game mode">
 <button data-mode="sandbox" aria-pressed="true">Sandbox<span>Explore the world freely</span></button>
 <button data-mode="story" aria-pressed="false">Story Mode<span id="resumeChapter"></span></button>
-<button id="begin"><span class="keyLabel">Enter to continue →</span><span class="tapLabel">Tap to continue →</span></button>
+<button id="begin" class="primePlay"><span class="keyLabel">Play  ·  Enter</span><span class="tapLabel">Play</span></button>
 </div></div>
  </section>
     <section id="garage" hidden>
@@ -807,7 +807,7 @@
         <input type="search" id="catalogSearch" autocomplete="off" aria-label="Search" placeholder="Search">
         <div id="catalogScroll">
           <section id="destinations"><h3>Destinations &amp; transport</h3><div id="rides"></div></section>
-          <section id="modelsPanel"><h3>Cars</h3><div id="list"></div><h3>Characters</h3><div id="cast"></div></section>
+          <section id="modelsPanel"><h3>Cars</h3><div id="list"></div><h3>Bikes</h3><div id="bikes"></div><h3>Characters</h3><div id="cast"></div></section>
           <p id="noMatch" hidden>No matches</p>
         </div>
       </div>

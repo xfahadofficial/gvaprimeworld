@@ -472,3 +472,35 @@ body #intro[hidden] {
   );
   padding-bottom: max(6px, env(safe-area-inset-bottom));
 }
+
+/* Reuse the sunset and aqua transport marks on the HUD and radio. */
+#chooseMode #begin.primePlay, #options #continueGame.primePlay,
+#worldMusic .buttons [data-action], #roadHud button.primePause, #pads #gearMenu.primePause {
+  display:inline-flex; align-items:center; justify-content:center; gap:.72em;
+  border:1px solid #ffdbab; border-radius:999px;
+  background:linear-gradient(110deg,#ffcc81,#ff8d9d 58%,#f987c7);
+  color:#1c132a; font-weight:850;
+  box-shadow:inset 0 2px 0 #ffffff6b, 0 4px 16px #ed618540;
+  transition:transform .14s ease,filter .14s ease;
+}
+#roadHud button.primePause, #pads #gearMenu.primePause,
+#worldMusic .buttons [data-action=pause] {
+  background:linear-gradient(140deg,#152639fa,#0c1323f2);
+  border-color:#7afae3;color:#78ffe2;
+  box-shadow:inset 0 0 0 3px #142834, inset 0 0 0 4px #85fff344,0 3px 15px #05122488;
+}
+#roadHud button.primePause, #pads #gearMenu.primePause {
+  width:clamp(44px,5vw,58px);height:clamp(44px,5vw,58px);padding:0;
+}
+#worldMusic .buttons [data-action]{min-height:42px}
+.primePlay::before,.primePause::before,#worldMusic [data-action]::before {
+  content:""; width:18px;height:20px;display:block;background:currentColor;
+  clip-path:polygon(12% 4%,96% 50%,12% 96%);
+}
+.primePause::before,#worldMusic [data-action=pause]::before {
+  width:17px;height:18px;transform:skew(-9deg);
+  clip-path:polygon(0 0,36% 0,36% 100%,64% 100%,64% 0,100% 0,100% 100%,0 100%);
+}
+:is(.primePlay,.primePause,#worldMusic [data-action]):hover{filter:brightness(1.13)}
+:is(.primePlay,.primePause,#worldMusic [data-action]):active{scale:.95}
+body.racingUI #pads #gearMenu.primePause{display:none}

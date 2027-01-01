@@ -107,9 +107,7 @@ async function preview(b, id) {
     if (shared) renderModel(shared.clone(true), false, landmark);
     else if (place) mapPreview(place);
     else {
-      own = await raw(
-        person ? person.file : car === 21 ? "cache/park-21.glb" : fleet[car][1],
-      );
+      own = await raw(person ? person.file : fleet[car][1]);
       if (id !== version) return;
       own.rotation.y += person ? Math.PI : fleet[car][3] || 0;
       renderModel(own, !!person, false);
@@ -213,6 +211,7 @@ function jumps(travel) {
       ]
     : [
         ["Cars", "#list button:not([hidden])"],
+        ["Bikes", "#bikes button"],
         ["Characters", "#cast button"],
       ];
   for (const [label, selector] of groups) {
@@ -240,7 +239,7 @@ export function showCatalog(section) {
   jumps(travel);
   search.placeholder = travel
     ? "Search cities, airports, shuttles…"
-    : "Search cars and characters…";
+    : "Search cars, bikes and characters…";
   search.value = "";
   filter();
 }

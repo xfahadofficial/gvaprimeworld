@@ -148,7 +148,7 @@ function filter(i) {
   $("files").replaceChildren();
   for (const [index, b] of [...$("filters").children].entries())
     b.classList.toggle("active", index === i);
-  for (const entry of models.filter((m) => i === 0 || m.category === i)) {
+  for (const entry of models.filter((m) => !fleet[m.car]?.unlisted && (i === 0 || m.category === i))) {
     const btn = document.createElement("button");
     btn.textContent = entry.name;
     btn.title = entry.file;

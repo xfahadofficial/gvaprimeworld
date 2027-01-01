@@ -478,7 +478,7 @@ export function navigation(position, state, actors) {
         return;
       if (
         (e.code === "F4" && !e.altKey) ||
-        e.code === "KeyM" ||
+        (e.code === "KeyM" && e.shiftKey) ||
         (e.code === "Escape" && !ui.hidden)
       ) {
         if (!e.repeat) toggle();

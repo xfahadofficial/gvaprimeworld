@@ -240,7 +240,7 @@ export async function openWorld() {
   for (const id of Object.keys(files)) {
     if (["asphalt", "dubai", "paris"].includes(id)) continue;
     try {
-      const source = await raw("world/" + id + ".glb");
+      const source = await raw(new URLSearchParams(location.search).has("high") ? files[id] : "world/" + id + ".glb");
       const m = id === "animated" ? rigidHull(source) : source;
       m.traverse((o) => {
         if (!o.isMesh) return;
