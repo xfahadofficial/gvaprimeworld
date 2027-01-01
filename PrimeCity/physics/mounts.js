@@ -1,5 +1,11 @@
+import { nitrous } from "./power.js";
 import { curveAssist } from "../terrain/bends.js";
-import { steeringLimit, turnAssist, roadPower, highSpeedBlend } from "./steering.js";
+import {
+  steeringLimit,
+  turnAssist,
+  roadPower,
+  highSpeedBlend,
+} from "./steering.js";
 import { onRunway } from "../terrain/hubs.js";
 import { isPaved } from "../terrain/route.js";
 import { Vector3 as V, Quaternion, MathUtils } from "three";
@@ -79,6 +85,7 @@ export function mountDynamics(sim, r) {
       speed = velocity.dot(forward),
       slip = velocity.dot(right),
       abs = Math.abs(speed);
+    r.slip = Math.min(1, Math.abs(slip) / Math.max(4, abs));
     const p = craft.translation(),
       vertical = velocity.y;
     r.turn = damp(r.turn, steer, air || boat ? 3.6 : 7, dt);
@@ -89,8 +96,13 @@ export function mountDynamics(sim, r) {
             turnAssist(speed, Math.max(0, Math.abs(r.turn) - 0.6)),
           )
         : 0;
+    if ((bike || r.kind === "traffic") && r.engineOff) {
+      gas = 0;
+      boost = false;
+    }
     const braking = brake || gas * speed < -0.25;
     boost = r.boost = assist < 0.02 && !!boost && gas > 0 && !braking;
+    if (bike || r.kind === "traffic") boost = r.boost = nitrous(r, boost, dt);
     throttle = braking
       ? 0
       : damp(
@@ -277,19 +289,35 @@ export function mountDynamics(sim, r) {
           contacts++;
         }
       const grip = (isPaved(p.x, p.z) ? 1 : 0.69) * contacts * 0.25;
-      const motor = tank ? 4.9 : bike ? 9.3 : r.supercar ? 9.5 : 6.7;
-      const vmax = tank ? r.maxSpeed || 17 : bike ? 56 : r.supercar ? 76 : 43;
+      const motor = tank ? 4.9 : bike ? r.motor || 9.3 : r.supercar ? 9.5 : 6.7;
+      const vmax = tank
+        ? r.maxSpeed || 17
+        : bike
+          ? ((r.top || 198) + (boost ? 110 : 0)) / 3.6
+          : r.supercar
+            ? 76
+            : 43;
       thrust =
         throttle *
           motor *
-          (boost && (bike || tank) ? 1.18 : 1) *
+          (boost && tank ? 1.18 : boost && bike ? 1.65 : 1) *
           clamp((speed + 8) / 2, 0, 1) -
-        (motor * speed * abs) / (vmax * vmax);
+        (motor * (boost && bike ? 1.65 : 1) * speed * abs) / (vmax * vmax);
       thrust -= Math.tanh(speed * 2) * (gas ? 0.15 : tank ? 2 : 0.94);
       thrust += 9.81 * clamp((rear - front) / (4 * half), -0.6, 0.6);
-      if(r.kind==="traffic" && throttle>0 && !braking){
-        const blend=highSpeedBlend(speed);
-        thrust=thrust*(1-blend)+throttle*(blend*(roadPower(speed,boost)+.005*speed)+(1-blend)*(boost?7.8:0));
+      if (r.kind === "traffic" && throttle > 0 && !braking) {
+        const blend = highSpeedBlend(speed);
+        thrust =
+          thrust * (1 - blend) +
+          throttle *
+            (blend *
+              (roadPower(
+                speed,
+                boost,
+                r.tune?.maxKmh ?? (r.supercar ? 310 : 195),
+              ) +
+                0.005 * speed) +
+              (1 - blend) * (boost ? 7.8 : 0));
       }
       thrust *= grip;
       const gripLimit = (tank ? 6.6 : 13.5) * grip * (brake && !tank ? 0.5 : 1);
@@ -298,7 +326,7 @@ export function mountDynamics(sim, r) {
       const steering = bike
         ? 0.51 / (1 + Math.pow(abs / 11, 1.57))
         : steeringLimit(abs * 3.6);
-      if (r.kind === "traffic") r.steer = r.turn * steering;
+      if (bike || r.kind === "traffic") r.steer = r.turn * steering;
       const limit = Math.min(1.55, (bike ? 12 : 12.5) / Math.max(1, abs));
       yawRate =
         r.turn *

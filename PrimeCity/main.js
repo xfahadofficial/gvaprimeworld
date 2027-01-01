@@ -1,4 +1,6 @@
-import { registerDoor, galleryCamera } from "./terrain/gallery.js";
+import { holiday } from "./holidays.js";
+import { roadUI, roadTick } from "./roadHud.js";
+import { registerDoor, galleryCamera, towerStart } from "./terrain/gallery.js";
 import { plasmaTrail } from "./rendering/plasma.js";
 import "./music.js";
 import { flightDeck } from "./rendering/flightDeck.js";
@@ -183,20 +185,23 @@ destinations.then(() => {
         "Tokyo Tower": [1.79, -0.62],
         "Burj Khalifa": [yaw, -0.48],
       }[city.label];
-      const ahead = towerView ? 6 : 0;
+      const portal = towerView && !s.inside ? towerStart(city.label) : null;
+      const ahead = 0;
       if (!s.inside)
         visitRide({
-          gate: city.door
-            ? new V(city.door.x + 0.6, 0.01, city.door.z)
-            : new V(
-                x - ahead * Math.sin(yaw) - 1.8 * Math.cos(yaw) + 0.6,
-                0.01,
-                z - ahead * Math.cos(yaw) + 1.8 * Math.sin(yaw),
-              ),
-          yaw: towerView?.[0] ?? yaw,
+          gate: portal
+            ? portal.add(new V(0.6, 0, 0))
+            : city.door
+              ? new V(city.door.x + 0.6, 0.01, city.door.z)
+              : new V(
+                  x - ahead * Math.sin(yaw) - 1.8 * Math.cos(yaw) + 0.6,
+                  0.01,
+                  z - ahead * Math.cos(yaw) + 1.8 * Math.sin(yaw),
+                ),
+          yaw: portal ? 0 : (towerView?.[0] ?? yaw),
         });
       else s.yaw = yaw;
-      if (!s.inside && towerView) s.pitch = towerView[1];
+      if (!s.inside && towerView) s.pitch = portal ? -0.05 : towerView[1];
       toggle();
       announce("Welcome to " + city.name + ". " + city.label + ".");
       toast(city.name + "   /   " + city.street + "   ·   M Map");
@@ -576,6 +581,7 @@ function hud(p, d) {
       .map((n) => String(n).padStart(2, "0"))
       .join(":");
   }
+  roadUI();
   damageHUD(s);
   const hint = s.tower
     ? s.tower === "lobby"
@@ -907,8 +913,11 @@ function frame(now) {
       prevRideQuat.copy(previousRide.root.quaternion);
     }
     if (!s.tower) switchLead(1 / 60, toast);
+    if (["traffic", "bike"].includes(s.ride?.kind) && pressed.has("KeyX"))
+      s.ride.engineOff = !s.ride.engineOff;
     walk(1 / 60, toast);
     drive(s.inside && !s.ride, 1 / 60);
+    roadTick(s, d, 1 / 60);
     const target =
       s.ride?.root.position || (s.inside ? car.position : hero.position);
     response(1 / 60, target, s, actors, toast);
@@ -972,6 +981,7 @@ function frame(now) {
     metrics();
     lastHud = now;
   }
+  holiday(dt, p, s);
   soundTick(s, d);
   plasmaTrail(s.ride, dt);
   vapor(dt, s, d, car, fleet[selection][2]);

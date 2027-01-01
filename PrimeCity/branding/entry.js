@@ -3,6 +3,9 @@
   const root = document.querySelector("#intro"),
     note = root.querySelector(".tip div");
   const tips = [
+    "Hold Nitro for up to 110 extra km/h. Drift to refill faster.",
+    "Walk into a tower lobby and ride the lift to the skyline.",
+    "Start a drift to chase a new score in 60 seconds.",
     "Press M to open the map. Pick a destination to follow the route or travel there.",
     "Press K on foot to switch between Rafi and Dani.",
     "Hold Shift on a clear straight to boost. Brake before turning into a bend.",
@@ -88,10 +91,10 @@
     function show() {
       root.querySelector(".connect").hidden = true;
       choose.hidden = false;
+      accept = start;
     }
     if (document.getElementById("film").hidden) show();
     else window.addEventListener("filmFinished", show, { once: true });
-    accept = start;
     const direct = new URLSearchParams(location.search).get("play");
     if (["story", "sandbox"].includes(direct)) {
       select(direct);

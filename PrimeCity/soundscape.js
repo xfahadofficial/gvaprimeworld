@@ -129,19 +129,34 @@ export function quiet() {
 export function engineMix(r) {
   const load = Math.min(1, Math.abs(r.throttle || 0));
   const rev = Math.max(900 + load * 850, r.rpm || 900) / 60;
+  const name = r.tune?.name || r.name || "";
+  // Four-stroke firing frequency plus exhaust harmonics and intake noise.
+  const cylinders =
+    r.kind === "bike"
+      ? /Bajaj/.test(name)
+        ? 1
+        : 4
+      : /Huayra|Spano/.test(name)
+        ? 12
+        : /BMW|Onyx|Audi R26|Red Bull/.test(name)
+          ? 6
+          : /Civic|Corolla/.test(name)
+            ? 4
+            : /Ferrari|McLaren|Ford|Shelby|SLR/.test(name)
+              ? 8
+              : 4;
   const order =
-    rev *
-    (r.kind === "boat"
-      ? 1.5
-      : r.kind === "plane"
-        ? 3
-        : r.kind === "bike"
-          ? 2.5
-          : 2);
+    rev * (r.kind === "boat" ? 1.5 : r.kind === "plane" ? 3 : cylinders / 2);
+  const tone = /Corolla/.test(name)
+    ? 0.68
+    : /Civic|Ninja|GSX/.test(name)
+      ? 1.24
+      : 1;
   return {
+    tone,
     order,
     load,
-    cutoff: Math.min(4100, 440 + order * 2.3 + load * 1670),
+    cutoff: Math.min(4100, (440 + order * 2.3 + load * 1670) * tone),
     level: 0.124 + 0.175 * load,
   };
 }
@@ -173,11 +188,15 @@ export function soundTick(s, d) {
     announce(voiceLine);
   }
   bus.gain.setTargetAtTime(Number(el("effectsLevel").value) / 100, time, 0.06);
-  const drive = inCar && !rocket,
-    { order, load, cutoff, level } = engineMix(r);
+  const drive = inCar && !rocket && !r.engineOff,
+    { order, load, cutoff, level, tone } = engineMix(r);
   engine(order, drive ? level : 0, cutoff);
-  second(order * 2.006, drive ? 0.065 + 0.11 * load : 0, cutoff);
-  exhaust(order * 3.998, drive ? 0.086 + 0.097 * load : 0, cutoff * 1.26);
+  second(order * 2.006, drive ? (0.065 + 0.11 * load) * tone : 0, cutoff);
+  exhaust(
+    order * 3.998,
+    drive ? (0.086 + 0.097 * load) / tone : 0,
+    cutoff * 1.26,
+  );
   intake(350 + order * 2, drive ? 0.018 + 0.17 * load : 0);
   wind(340 + v * 6, 0.018 + Math.min(0.14, v * 0.002));
   siren(765 + 235 * Math.sin(time * 5), s.wanted ? 0.04 : 0, 2000);

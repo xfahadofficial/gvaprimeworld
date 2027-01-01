@@ -632,6 +632,7 @@ export function populate(target, wanted, dt,driving=false,mount=null,length=4.6)
       m.rotation.y = Math.atan2(p.x - target.x, p.z - target.z);
       m.pose?.(dt, 0, false, 0, 0, false, false, false, 0, {
         move: a.reaction,
+        speaking: (a.speaking=Math.max(0,(a.speaking||0)-dt)),
         progress: 1 - a.timer / (a.duration || 0.94),
       });
       body.setNextKinematicRotation(m.quaternion);

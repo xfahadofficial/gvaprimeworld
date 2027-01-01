@@ -1,8 +1,10 @@
+import { nitrous } from "./physics/power.js";
 import { curveAssist } from "./terrain/bends.js";
 import {
   steeringLimit,
   turnAssist,
-  roadPower, highSpeedBlend,
+  roadPower,
+  highSpeedBlend,
 } from "./physics/steering.js";
 import { isPaved } from "./terrain/route.js";
 import { Vector3 as V, Quaternion, MathUtils } from "three";
@@ -110,9 +112,11 @@ export function handling(world, body, wheels, d) {
     const tune = d.tune;
     d.boost =
       assist < 0.02 && !!boost && input > 0 && !stopping && !hand && !reverse;
-    const blend = !reverse && (!d.manual || d.gear===6) ? highSpeedBlend(speed):0;
+    const blend =
+      !reverse && (!d.manual || d.gear === 6) ? highSpeedBlend(speed) : 0;
     const drive =
-      (1-blend)*gas *
+      (1 - blend) *
+      gas *
       (reverse ? 2.25 : ratios[d.gear]) *
       (tune?.drive ?? 3400) *
       (1 + ((tune?.highPower ?? 1) - 1) * clamp((abs - 28) / 22, 0, 1)) *
@@ -181,12 +185,20 @@ export function handling(world, body, wheels, d) {
       w.force.addScaledVector(up, load);
       body.applyImpulseAtPoint(w.force.multiplyScalar(dt), w.point, true);
     }
-    d.boost &&= contacts >= 2;
-    if(contacts>=2 && gas>0 && !hand && !reverse){
-      const mass=tune?.mass??1450;
-      const resistance=((tune?.drag??.62)*speed*speed+260)/mass+.005*speed;
-      const acceleration=blend*(roadPower(speed,d.boost)+resistance)+(1-blend)*(d.boost?7.8:0);
-      body.applyImpulse(torque.copy(forward).multiplyScalar(mass*acceleration*gas*dt*contacts/4),true);
+    d.boost = nitrous(d, d.boost && contacts >= 2, dt);
+    if (contacts >= 2 && gas > 0 && !hand && !reverse) {
+      const mass = tune?.mass ?? 1450;
+      const resistance =
+        ((tune?.drag ?? 0.62) * speed * speed + 260) / mass + 0.005 * speed;
+      const acceleration =
+        blend * (roadPower(speed, d.boost, tune?.maxKmh) + resistance) +
+        (1 - blend) * (d.boost ? 7.8 : 0);
+      body.applyImpulse(
+        torque
+          .copy(forward)
+          .multiplyScalar((mass * acceleration * gas * dt * contacts) / 4),
+        true,
+      );
     }
     // Soften excessive yaw after a slide and kill very low-speed parking creep.
     if (contacts >= 2) {

@@ -1,3 +1,4 @@
+import { emitter as indicatorLight } from "./rendering/light.js";
 import { headlights, beamNames } from "./rendering/headlights.js";
 import { bindShell } from "./damage.js";
 import { lite } from "./quality.js";
@@ -46,6 +47,8 @@ const wheels = a.wheels.map((name, i) => ({
 
 export let selection = 0;
 let activeModel, tail;
+const blinkers = [];
+
 function mount(m, id) {
   detail(m, lite || (navigator.deviceMemory || 8) <= 8 ? "driver" : false);
   activeModel = m;
@@ -56,6 +59,16 @@ function mount(m, id) {
   const [name, file, length, yaw] = fleet[id],
     nodes = m.userData.wheelNames || [];
   hull.setHalfExtents(new V(0.94, 0.34, length * 0.455));
+  dash.signal = 0;
+  dash.engineOff = false;
+  for (const b of blinkers) b.removeFromParent();
+  blinkers.length = 0;
+  for (const sign of [-1, 1])
+    for (const end of [-1, 1]) {
+      const lamp = indicatorLight(car, 0xff9d13, 0.5, 0.22);
+      lamp.position.set(sign * 0.75, 0.04, end * length * 0.485);
+      blinkers.push(lamp);
+    }
   const tune = (dash.tune = setup(name));
   const next = sim.vehicle(
     new V(0.94, 0.34, length * 0.455),
@@ -175,7 +188,8 @@ export function cycleBeams() {
   return beamNames[dash.beam];
 }
 export function syncLamps(ride) {
-  if (ride?.kind === "traffic") illuminate(ride.root, ride.root, 0, dash.beam);
+  if (["traffic", "bike"].includes(ride?.kind))
+    illuminate(ride.root, ride.root, 0, dash.beam, ride.kind === "bike");
   else illuminate(car, activeModel, -0.545, ride ? 0 : dash.beam);
   rearRig.position.copy(car.position);
   rearRig.quaternion.copy(car.quaternion);
@@ -276,8 +290,14 @@ export function drive(active, dt) {
       1,
       6,
     );
+  if (active && pressed.has("KeyX")) dash.engineOff = !dash.engineOff;
+  for (const lamp of blinkers)
+    lamp.visible =
+      active &&
+      Math.sign(lamp.position.x) === dash.signal &&
+      !!(Math.floor(performance.now() / 450) % 2);
   physics.step(
-    active ? +!!k.KeyW - !!k.KeyS : 0,
+    active && !dash.engineOff ? +!!k.KeyW - !!k.KeyS : 0,
     active ? +!!k.KeyA - !!k.KeyD : 0,
     active && !!k.Space,
     active && (k.ShiftLeft || k.ShiftRight),

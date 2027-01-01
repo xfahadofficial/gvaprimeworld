@@ -135,9 +135,9 @@ export function touchControls(pads, available) {
         ]
       : [
           ["Enter", "Exit"],
-          ["KeyV", "View"],
+          ["KeyV", "Camera"],
           ["KeyR", "Reset"],
-          ["ShiftLeft", "Boost"],
+          ["ShiftLeft", "Nitro"],
           ...(flying
             ? [
                 ["ArrowUp", "↑"],
@@ -145,7 +145,7 @@ export function touchControls(pads, available) {
               ]
             : [["Space", mode === "boat" ? "Stop" : "Drift"]]),
           ["KeyS", launch ? "Return" : "Brake"],
-          ["KeyW", launch ? "Launch" : "Gas"],
+          ["KeyW", launch ? "Launch" : "GAS"],
         ];
     if (mode === "shuttle")
       layout.splice(4, 2, ["KeyO", "Orbit"], ["KeyJ", "Airport"]);
@@ -156,7 +156,20 @@ export function touchControls(pads, available) {
     }
     if (mode === "rocket")
       layout.splice(4, 2, ["Space", "Dock"], ["KeyO", "Orbit"]);
-    if (mode === "car" || mode === "traffic") button(left, "KeyH", "Beams");
+    if (mode === "car" || ["traffic", "bike"].includes(mode)) {
+      button(left, "KeyH", "Lights");
+      button(left, "KeyX", "Engine");
+      button(left, "BracketLeft", "◀◀");
+      button(left, "BracketRight", "▶▶");
+      const swap = document.createElement("button");
+      swap.textContent = "Controls";
+      swap.className = "swapPedals";
+      swap.onclick = () => {
+        document.body.classList.toggle("leftDrive");
+        swap.blur();
+      };
+      left.append(swap);
+    }
     if (mode === "tank") {
       layout[4] = ["fire", "Fire"];
       button(left, "KeyQ", "↶");

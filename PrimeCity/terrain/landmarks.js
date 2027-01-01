@@ -1,4 +1,4 @@
-import { T, V, scene, solid, canvas } from "../core.js";
+import { T, V, scene, solid, canvas, model } from "../core.js";
 import { batch, board } from "./highway.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -483,9 +483,58 @@ function crossing(x, z) {
       );
   finish();
 }
-export function cityDetails({ x, z, id, name }, roads, rigid) {
-  if (id === "dubai") burj(x, z, rigid);
-  else if (id === "paris") latticeTower(x, z);
+async function importedBurj(x, z, rigid) {
+  const root = await model("imports/free__burj_khalifa_dubai.glb", "y", 828);
+  root.name = "Burj Khalifa";
+  root.position.set(x, 0, z);
+  root.updateMatrixWorld(true);
+  const shell = [],
+    detail = [];
+  root.traverse((n) => {
+    if (!n.isMesh) return;
+    const pane = /vitres/i.test(n.material.name);
+    n.castShadow = pane;
+    if (!pane) {
+      detail.push(n);
+      return;
+    }
+    n.material.side = T.DoubleSide;
+    n.material.color.setHex(0x86b7cf);
+    n.material.metalness = 0.45;
+    n.material.roughness = 0.23;
+    // Only the continuous glass envelope blocks movement. Ignore the fine trim.
+    const geo = n.geometry,
+      pos = geo.attributes.position,
+      v = new V();
+    for (let i = 0; i < (geo.index?.count ?? pos.count); i++) {
+      v.fromBufferAttribute(
+        pos,
+        geo.index ? geo.index.getX(i) : i,
+      ).applyMatrix4(n.matrixWorld);
+      shell.push(v.x, v.y, v.z);
+    }
+  });
+  if (!shell.length) throw Error("Burj glass mesh missing");
+  rigid(shell, true);
+  const lod = new T.LOD(),
+    near = new T.Group();
+  root.add(lod);
+  lod.addLevel(near, 0);
+  lod.addLevel(new T.Group(), 1100, 0.12);
+  near.updateWorldMatrix(true, false);
+  for (const n of detail) near.attach(n);
+  root.userData.imported = true;
+  scene.add(root);
+}
+export async function cityDetails({ x, z, id, name }, roads, rigid) {
+  if (id === "dubai") {
+    try {
+      await importedBurj(x, z, rigid);
+    } catch (e) {
+      console.warn("Burj fallback", e);
+      burj(x, z, rigid);
+    }
+  } else if (id === "paris") latticeTower(x, z);
   else {
     crossing(x, z);
     latticeTower(x + 4061, z + 100, true);

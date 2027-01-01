@@ -39,7 +39,7 @@ try {
   await p.locator("#rotateGate[open]").waitFor();
   await shot("portrait-rotate");
   await p.setViewportSize({ width: 844, height: 390 });
-  await p.locator("#skipFilm").waitFor();
+  assert.equal(await p.locator("#skipFilm").count(), 0);
   await p.waitForFunction(
     () => document.querySelector("#opening").currentTime > 0,
   );
@@ -50,7 +50,11 @@ try {
   await p.locator(".launchPanel .tip").waitFor();
   await wait(500);
   await shot("intro-cue");
-  await p.locator("#skipFilm").tap();
+  await key("Escape");
+  assert(await p.locator("#film").isVisible());
+  await p.waitForFunction(() => document.getElementById("film").hidden, null, {
+    timeout: 90000,
+  });
   await p.locator("#chooseMode").waitFor({ timeout: 145000 });
   await shot("mobile-entry");
   await p.locator('[data-mode="sandbox"]').tap();
@@ -151,7 +155,8 @@ try {
   await p.locator("#worldMusic .onAir").waitFor({ timeout: 5000 });
   await shot("mobile-radio");
   await key("/");
-  await p.locator("#gearMenu").tap();
+  await p.locator("#roadHud button").tap();
+  console.log("Pause pressed");
   await p.locator("#options[open]").waitFor();
   assert.equal(errors.length, 0);
 } finally {

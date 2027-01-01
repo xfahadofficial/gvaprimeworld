@@ -157,6 +157,16 @@ async function resize(file) {
 for (const dir of ["..", "imports"]) {
   for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".glb"))) {
     const name = dir === ".." ? f : "imports/" + f;
+    // Keep the tested wheel scene hierarchies intact in release builds.
+    if (
+      dir === "imports" &&
+      /^(toyota[-_]corolla|honda_civic_type_r_fl5_custom|2017_suzuki|suzuki_hayabusa|yamaha_yzf|kawasaki_ninja|free__burj)/i.test(
+        f,
+      )
+    ) {
+      write(name, await resize(path.join(dir, f)));
+      continue;
+    }
     if (aliases[name]) continue;
     const source = path.join(dir, f);
     const bytes = await resize(source);

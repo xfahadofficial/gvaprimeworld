@@ -45,6 +45,24 @@ try {
     };
   });
 
+  const newCars = await p.evaluate(async () => {
+    const { vehicle } = await import("/fleet.js");
+    const out = [];
+    for (const i of [23, 24, 25]) {
+      const m = await vehicle(i);
+      const size = new q.T.Box3().setFromObject(m, true).getSize(new q.V());
+      out.push([
+        m.name,
+        m.userData.report,
+        m.userData.fallback,
+        size.toArray(),
+      ]);
+      q.release(m);
+    }
+    return out;
+  });
+  console.log(newCars);
+  assert(newCars.every((c) => !c[2] && c[3][2] > 4));
   const state = () =>
     p.evaluate(() => ({
       phase: q.state.tower,
@@ -64,8 +82,10 @@ try {
     await wait(400);
     const before = await state();
     console.log(id, before);
-    await key("Enter");
+    await shot("door-" + id);
+    await p.keyboard.down("w");
     await phase("lobby");
+    await p.keyboard.up("w");
     if (id === "dubai") await shot("lobby");
     await key("Enter");
     await phase("up");
@@ -94,7 +114,7 @@ try {
     await phase(null);
     await wait(500);
     const after = await state();
-    assert(Math.hypot(...before.xyz.map((v, i) => v - after.xyz[i])) < 0.25);
+    assert(Math.hypot(...before.xyz.map((v, i) => v - after.xyz[i])) < 2.6);
     console.log("PASS", id, h, after);
   }
   assert.deepEqual(errors, []);

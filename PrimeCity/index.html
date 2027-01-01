@@ -777,8 +777,8 @@
 </dialog>
 <section id="intro" aria-label="GVA Prime World">
 <div id="film" hidden>
-<video id="opening" playsinline preload="none"></video>
-<div class="filmButtons"><button id="skipFilm">Skip intro →</button></div>
+<video id="opening" playsinline preload="auto" disablepictureinpicture></video>
+
 </div>
  <div class="skyline"></div>
  <div class="launchPanel">
@@ -834,6 +834,12 @@
 <script src="/branding/screen.js"></script><script src="/branding/entry.js"></script>
 <script type="module">
   await window.loadingCue;
+  // Fetch modules alongside the movie, defer mobile GPU initialization.
+  if(document.querySelector("#intro.mobileFilm") && !document.getElementById("film").hidden){
+    const link=document.createElement("link");
+    link.rel="modulepreload";link.href="./main.js";document.head.append(link);
+    await new Promise(resolve=>window.addEventListener("filmFinished",resolve,{once:true}));
+  }
   // Paint the progress panel before the engine starts decoding assets.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   import("./main.js").catch(error => {

@@ -116,7 +116,7 @@ wheel.position.set(0, -0.342, -1.0);
 let currentHands;
 const screen = canvas(768, 224, () => {}),
   ctx = screen.image.getContext("2d");
-part(
+const cluster = part(
   layer,
   new T.PlaneGeometry(0.675, 0.169),
   new T.MeshBasicMaterial({ map: screen, toneMapped: false }),
@@ -129,6 +129,18 @@ const pillars = [-1, 1].map((s) => {
   m.rotation.z = s * 0.39;
   return m;
 });
+const vents = [];
+for (const side of [-1, 1]) {
+  const hub = part(
+    layer,
+    new T.TorusGeometry(0.078, 0.012, 8, 32),
+    silver,
+    side * 0.55,
+    -0.403,
+    -1.19,
+  );
+  vents.push(hub);
+}
 const dashboard = new T.Group();
 for (const child of [...layer.children])
   if (child !== wheel && !child.isLight) dashboard.add(child);
@@ -160,6 +172,23 @@ export function drawCabin(d, hands) {
   const air = d.kind === "plane",
     marine = d.kind === "boat",
     special = air || marine;
+  const model = d.tune?.name || d.name || "Prime";
+  const hue =
+    Array.from(model).reduce((v, c) => (v * 31 + c.charCodeAt(0)) % 360, 0) /
+    360;
+  const race = /GT3|P1|R26|MP4|RB22|Evo|Type R/.test(model);
+  if (!special) {
+    const compact = /Toyota|Honda/.test(model);
+    const sport = /SF90|McLaren|Huayra|SLR|Spano/.test(model);
+    const width = compact ? 0.84 : race ? 1.03 : sport ? 0.93 : 1.15;
+    cluster.scale.set(width, compact ? 0.92 : 1, 1);
+    for (const v of vents) v.visible = sport || race;
+    for (const [i, p] of pillars.entries())
+      p.rotation.z = (i ? 1 : -1) * (race ? 0.53 : compact ? 0.29 : 0.4);
+    leather.color.setHSL(hue, 0.18, race ? 0.04 : 0.06);
+    silver.color.setHSL(hue, 0.18, 0.63);
+    mint.color.setHSL(hue, 0.9, 0.68);
+  }
   dashboard.visible = !special;
   for (const m of carRim) m.visible = !special;
   updateDeck(d);
@@ -189,9 +218,9 @@ export function drawCabin(d, hands) {
     gear = d.reverse ? "R" : d.gear || 1,
     rpm = Math.round(d.rpm / 100),
     label = [speed, gear, rpm, d.boost].join();
-  if (!special && previous !== label) {
-    previous = label;
-    ctx.fillStyle = "#060e16";
+  if (!special && previous !== label + model) {
+    previous = label + model;
+    ctx.fillStyle = race ? "#130914" : "#060e16";
     ctx.fillRect(0, 0, 768, 224);
     ctx.textAlign = "center";
     ctx.fillStyle = "#f4f8ff";
@@ -200,7 +229,7 @@ export function drawCabin(d, hands) {
     ctx.font = "bold 24px Arial";
     ctx.fillStyle = "#91bbc6";
     ctx.fillText("KM/H", 384, 148);
-    ctx.fillStyle = "#7dfbe1";
+    ctx.fillStyle = "#" + mint.color.getHexString();
     ctx.font = "bold 46px Arial";
     ctx.fillText(gear, 218, 100);
     ctx.font = "bold 23px Arial";
@@ -209,6 +238,22 @@ export function drawCabin(d, hands) {
       ctx.fillStyle =
         i < rpm / 2 ? (i > 33 ? "#ff6943" : "#51f9d9") : "#1e313e";
       ctx.fillRect(30 + i * 17, 163, 13, 27);
+    }
+    ctx.fillStyle = "#" + mint.color.getHexString();
+    ctx.font = "bold 19px Arial";
+    ctx.fillText(
+      model.toUpperCase() + "   /   " + (race ? "TRACK" : "ROAD"),
+      384,
+      217,
+    );
+    if (d.tune) {
+      ctx.fillStyle = "#c6def7";
+      ctx.font = "20px Arial";
+      ctx.fillText(
+        (d.tune.estimated ? "EST " : "") + d.tune.maxKmh + " MAX",
+        115,
+        111,
+      );
     }
     screen.needsUpdate = true;
   }

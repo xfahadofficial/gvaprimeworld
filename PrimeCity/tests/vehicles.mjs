@@ -57,13 +57,14 @@ for (const kind of ["tank", "bike", "traffic", "boat", "plane"]) {
   d.reset();
   assert(r.speed === 0 && r.alt === 0 && r.root.position.equals(r.home));
   if (kind === "traffic") {
-    for (let frame = 0; frame < 850; frame++) {
+    for (let frame = 0; frame < 600; frame++) {
       d.input(world, dt, 1, 0, false, true, 0);
       sim.step(dt);
       d.sync();
     }
     console.log("Street car boost", r.speed);
-    assert(r.speed > 300 && r.speed < 345);
+    assert(r.speed > 295 && r.speed <= 306); // 195 km/h traffic trim + 110 while active
+    assert(r.nitro < 1);
     const peak = r.speed;
     run(60, 1, 1);
     assert(r.speed < peak && r.yaw > 0);

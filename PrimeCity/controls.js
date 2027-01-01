@@ -145,7 +145,11 @@ export function controls(toast) {
       location.assign(link.href);
     }
     if (e.code === "KeyE" && s.inside && !dash.manual) horn(true);
-    if (e.code === "KeyH" && s.inside && (!s.ride || s.ride.kind === "traffic"))
+    if (
+      e.code === "KeyH" &&
+      s.inside &&
+      (!s.ride || ["traffic", "bike"].includes(s.ride.kind))
+    )
       toast(cycleBeams());
   });
   window.addEventListener("keyup", (e) => {

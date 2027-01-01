@@ -1,3 +1,4 @@
+import { planEntry, vestibule } from "./entryways.js";
 import { flatLand } from "./footing.js";
 import { blocksHighway } from "./intersections.js";
 import { kerbs } from "./kerbs.js";
@@ -133,6 +134,7 @@ function building([levels, pts, height, venue], i) {
   }
   const step = roof ? h - Math.min(3.2, h / levels) : h;
   const count = roof ? levels - 1 : levels;
+  const entry = venue ? null : planEntry(pts, step);
   for (let j = 0; j < pts.length; j++) {
     const k = (j + 1) % pts.length,
       [a, b] = pts[j],
@@ -158,7 +160,13 @@ function building([levels, pts, height, venue], i) {
       vertex(g, cx, step, cz, v, count);
       vertex(g, cx, bottom, cz, v, base);
     }
-    if (venue?.edge === j) {
+    if (entry?.edge === j) {
+      const { half } = entry;
+      panel(0, 0.5 - half, 0);
+      panel(0.5 - half, 0.5 + half, 2.65);
+      panel(0.5 + half, 1, 0);
+      vestibule(g, entry, vertex, color);
+    } else if (venue?.edge === j) {
       const half = 0.86 / len;
       panel(0, 0.5 - half, 0);
       panel(0.5 - half, 0.5 + half, 3);
@@ -611,7 +619,7 @@ export async function loadMetros(progress) {
       build(ground, mat);
       flatLand.add(rigid(ground.positions).collider.handle);
     });
-    cityDetails(city, roads, rigid);
+    await cityDetails(city, roads, rigid);
     const obstacles = streetLife(city, data);
     if (obstacles.length) rigid(obstacles);
     progress(

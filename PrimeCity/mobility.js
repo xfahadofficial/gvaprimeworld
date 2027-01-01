@@ -1,3 +1,4 @@
+import { sports, sportBike } from "./motorcycles.js";
 import {
   guideRocket,
   rocketCamera,
@@ -110,6 +111,23 @@ export const readyRides = (async () => {
     register("bike", "Bajaj Pulsar", await bike(), 6.8, 0.02, 71, 0.64, 1.92);
   } catch (e) {
     console.warn("Bike unavailable", e);
+  }
+  for (const [i, spec] of sports.entries()) {
+    try {
+      const bike = register(
+        "bike",
+        spec[0],
+        await sportBike(spec),
+        6.8,
+        0.02,
+        65 - i * 6,
+        0.72,
+        2,
+      );
+      bike.root.visible = false;
+    } catch (e) {
+      console.warn("Bike unavailable", spec[0], e);
+    }
   }
   for (const r of rides) r.root.visible = false;
 })();
@@ -284,7 +302,7 @@ export function driveRide(dt, s, notify) {
     steer = +!!k.KeyA - +!!k.KeyD,
     brake = k.Space;
   if (pressed.has("KeyV")) r.view = (r.view + 1) % 3;
-  const reset = pressed.has("KeyT") || (!air && p.y < -3);
+  const reset = (moto && pressed.has("KeyR")) || pressed.has("KeyT") || (!air && p.y < -3);
   if (reset) {
     r.dynamics.reset();
     if (tank) r.turret.rotation.y = 0;
@@ -307,8 +325,8 @@ export function driveRide(dt, s, notify) {
   if (moto) {
     for (const [i, t] of r.tires.entries()) {
       t.rotation.order = "YXZ";
-      t.rotation.x -= (r.v * dt) / 0.34;
-      t.rotation.y = i ? 0 : r.turn * 0.28;
+      t.rotation.x -= (r.v * dt) / (t.userData.radius || 0.34);
+      t.rotation.y = i ? 0 : (r.steer ?? r.turn * 0.28);
     }
   } else if (tank) {
     r.turret.rotation.y += dt * (+!!k.KeyQ - +!!k.KeyE) * 1.45;
@@ -358,6 +376,18 @@ export function driveRide(dt, s, notify) {
   r.gear = clamp(1 + Math.floor(r.speed / 32), 1, 6);
   r.reverse = r.v < 0;
   r.rpm = air ? 900 + speed * 65 : 950 + (r.speed % 32) * 165;
+  if (moto) {
+    const ratio = r.speed / (r.top || 198);
+    r.gear = clamp(1 + Math.floor(ratio * 6), 1, 6);
+    r.rpm = r.engineOff
+      ? 0
+      : Math.min(
+          r.redline || 11000,
+          1300 +
+            Math.max(0.14 * (r.throttle || 0), (ratio * 6) / r.gear) *
+              ((r.redline || 11000) - 1300),
+        );
+  }
   if (pressed.has("Enter")) {
     if ((air ? !r.grounded : r.alt > 0.1) || r.speed > 5)
       notify(air ? "Land and stop first" : "Stop before exiting");

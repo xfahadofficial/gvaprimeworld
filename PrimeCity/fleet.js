@@ -89,6 +89,30 @@ export const fleet = [
   ["McLaren 720S GT3", "mclaren_720s_gt3_inception_racing.glb", 4.76, Math.PI],
   ["McLaren P1 GTR", "mclaren_p1_gtr_senna.glb", 4.7, Math.PI],
   ["Super Car", "super_car.glb", 4.52, Math.PI],
+  [
+    "Toyota Corolla E170 2017",
+    "imports/toyota-corolla-e170-2017.glb",
+    4.62,
+    Math.PI,
+    [],
+    { length: 4.62 },
+  ],
+  [
+    "Honda Civic Type R FL5 Custom",
+    "imports/honda_civic_type_r_fl5_custom.glb",
+    4.59,
+    Math.PI,
+    [],
+    { length: 4.59 },
+  ],
+  [
+    "Toyota Corolla",
+    "imports/toyota_corolla.glb",
+    4.63,
+    Math.PI,
+    [],
+    { length: 4.63 },
+  ],
 ];
 export const weapons = [
   ["Bizon", assets.gun, 0.72, Math.PI / 2, 30, 0.1],

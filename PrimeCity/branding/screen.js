@@ -103,10 +103,12 @@
   gate.addEventListener("cancel", (e) => e.preventDefault());
   by("rotateNow").onclick = landscape;
   if (mobile) {
+    // Installed apps can lock immediately. Browser tabs may require a tap.
+    screen.orientation?.lock?.("landscape")?.catch(() => {});
     window.addEventListener(
       "pointerup",
       function activate() {
-        if (window.landscapeBlocked) return;
+        if (window.landscapeBlocked && gate.open) return;
         window.removeEventListener("pointerup", activate, true);
         landscape();
       },
@@ -119,8 +121,13 @@
     film.hidden = false;
     video.defaultMuted = video.muted = false;
     const original = "/branding/intro.mp4";
-    let hd = !navigator.connection?.saveData;
+    let hd =
+      !mobile &&
+      !navigator.connection?.saveData &&
+      (navigator.deviceMemory || 8) >= 4;
     video.onended = finish;
+    // Resume after a network stall without seeking past branding.
+    video.oncanplay = sync;
     video.onerror = () => {
       if (ended) return;
       if (!hd) return finish();
@@ -129,7 +136,7 @@
       sync();
     };
     video.src = hd ? "/branding/intro-hd.mp4" : original;
-    by("skipFilm").onclick = finish;
+
     document.addEventListener("visibilitychange", sync);
   }
   window.addEventListener(
@@ -143,7 +150,6 @@
         e.stopImmediatePropagation();
         if (["Space", "Escape", "Enter"].includes(e.code)) {
           e.preventDefault();
-          if (!e.repeat) finish();
         }
       }
     },

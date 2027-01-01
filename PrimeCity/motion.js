@@ -141,7 +141,7 @@ export function animate({
       0.23 * (a.turn || 0) - 0.12 * lean + 0.08 * dance * beat,
     );
     head.rotation.set(
-      -pitch * 0.63 + 0.09 * run + 0.08 * crouch + 0.1 * dance * beat,
+      (a.speaking?Math.sin(clock*8.1)*.072+Math.sin(clock*15.1)*.022:0) -pitch * 0.63 + 0.09 * run + 0.08 * crouch + 0.1 * dance * beat,
       -spine.rotation.y * 0.6 +
         0.12 * sin(clock * 1.13) * (1 - pace) * (1 - aim),
       -0.11 * beat * dance,

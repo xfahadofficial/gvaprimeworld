@@ -1,3 +1,4 @@
+import {announce} from "./soundscape.js";
 import { streetRoute } from "./terrain/guidance.js";
 import { patrolContact, repair } from "./damage.js";
 import { R, V, world, pressed } from "./core.js";
@@ -115,13 +116,14 @@ export function response(dt, p, s, actors, notify) {
           notify("That's enough. Leave me alone.");
         } else {
           pose(neighbor, rude ? "Shrug" : "Wave");
-          notify(
+          const answer=(
             rude
               ? "What's your problem?"
               : neighbor.mood > 1
                 ? "Good to see you again!"
-                : "Hey! Try the courier job on your phone.",
+                : "Hey! Try the courier job on your phone."
           );
+          notify(answer);announce(answer);neighbor.speaking=2.1;
         }
         lastTalk = 1.2;
       }

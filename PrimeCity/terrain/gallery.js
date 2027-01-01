@@ -12,6 +12,81 @@ export function registerDoor(name, start) {
   if (tower) tower.door = start;
 }
 
+// Use the surveyed facade for the entry, with a glass pavilion under the Eiffel arch.
+function entrance(t) {
+  const pos = t.model.position;
+  let z = t.name === "Tokyo Tower" ? 20 : t.name === "Burj Khalifa" ? 25 : 5;
+  if (t.name === "Burj Khalifa") {
+    t.model.updateWorldMatrix(true, true);
+    const hit = new T.Raycaster(
+      new V(pos.x, 1.55, pos.z + 110),
+      new V(0, 0, -1),
+      0,
+      110,
+    ).intersectObject(t.model, true)[0];
+    if (hit) z = hit.point.z - pos.z;
+  }
+  const gate = new T.Group();
+  gate.position.set(pos.x, 0, pos.z + z + 0.75);
+  const dark = new T.MeshStandardMaterial({
+    color: 0x142439,
+    roughness: 0.35,
+    metalness: 0.56,
+  });
+  const gold = new T.MeshBasicMaterial({ color: t.color });
+  const glass = new T.MeshStandardMaterial({
+    color: 0x39657a,
+    transparent: true,
+    opacity: 0.7,
+    metalness: 0.25,
+    roughness: 0.2,
+  });
+  function part(mat, w, h, d, x, y, z) {
+    const mesh = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+    mesh.position.set(x, y, z);
+    gate.add(mesh);
+    return mesh;
+  }
+  const leaves = [];
+  for (const side of [-1, 1]) {
+    part(dark, 0.45, 3.4, 1.5, side * 1.98, 1.7, -0.18);
+    part(gold, 0.058, 3, 0.1, side * 1.74, 1.5, 0.55);
+    leaves.push(part(glass, 1.72, 2.95, 0.05, 0.86 * side, 1.5, 0.4));
+  }
+  part(dark, 5, 0.16, 2, 0, 3.65, 0.12);
+  part(gold, 4.9, 0.035, 0.04, 0, 3.56, 1.12);
+  const tex = document.createElement("canvas");
+  tex.width = 1024;
+  tex.height = 144;
+  const ctx = tex.getContext("2d");
+  ctx.fillStyle = "#0a1929";
+  ctx.fillRect(0, 0, 1024, 144);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffde9b";
+  ctx.font = "bold 55px Arial";
+  ctx.fillText(t.name.toUpperCase(), 512, 64);
+  ctx.fillStyle = "white";
+  ctx.font = "30px Arial";
+  ctx.fillText("OBSERVATION   /   " + t.height + " M", 512, 116);
+  const map = new T.CanvasTexture(tex);
+  map.colorSpace = T.SRGBColorSpace;
+  part(new T.MeshBasicMaterial({ map }), 4.36, 0.62, 0.1, 0, 3.26, 0.58);
+  scene.add(gate);
+  t.gate = gate;
+  t.leaves = leaves;
+}
+export function towerStart(name) {
+  const t = towers.find((t) => t.name === name);
+  if (!t) return null;
+  t.model ??= scene.getObjectByName(name);
+  if (!t.model) return null;
+  if (!t.gate) entrance(t);
+  const p = t.gate.position.clone();
+  p.z += 4.4;
+  p.y = 0.01;
+  return p;
+}
+
 let visit;
 const panel = document.createElement("div");
 panel.id = "skyVisit";
@@ -170,6 +245,141 @@ function buildRoom(t) {
   }
   const lobby = new T.Group();
   hall.add(lobby);
+  // Finish materials and detailing vary by tower.
+  const dubai = t.name === "Burj Khalifa",
+    paris = t.name === "Eiffel Tower";
+  const stone = new T.MeshStandardMaterial({
+    color: dubai ? 0xd5c5ae : paris ? 0x532d1e : 0x732221,
+    roughness: 0.32,
+  });
+  for (let i = 0; i < 18; i++) {
+    const a = (i * Math.PI) / 9,
+      x = Math.sin(a),
+      z = Math.cos(a);
+    if (z < -0.87) continue;
+    if (dubai) {
+      put(
+        lobby,
+        new T.CylinderGeometry(0.12, 0.24, 3.55, 12),
+        stone,
+        x * 5,
+        1.77,
+        z * 5,
+      );
+      put(
+        lobby,
+        new T.CylinderGeometry(0.06, 0.09, 3.54, 10),
+        brass,
+        x * 4.77,
+        1.77,
+        z * 4.77,
+      );
+    } else {
+      const strut = box(
+        lobby,
+        stone,
+        0.18,
+        3.84,
+        0.15,
+        x * 5.15,
+        1.77,
+        z * 5.15,
+      );
+      strut.rotation.order = "YXZ";
+      strut.rotation.y = a;
+      strut.rotation.z = (i % 2 ? 1 : -1) * 0.3;
+    }
+  }
+  if (dubai) {
+    lobby.name = "Burj • Sky reception";
+    // Gold inlay, polished limestone floor and fluted walnut reception desks.
+    const walnut = new T.MeshStandardMaterial({
+      color: 0x562b1c,
+      roughness: 0.38,
+    });
+    const ivory = new T.MeshStandardMaterial({
+      color: 0xf9ead4,
+      roughness: 0.17,
+      metalness: 0.1,
+    });
+    put(lobby, new T.CylinderGeometry(5.9, 5.9, 0.035, 64), ivory, 0, 0.012, 0);
+    for (const radius of [1.5, 1.56, 3.6, 4.85])
+      put(
+        lobby,
+        new T.TorusGeometry(radius, 0.018, 6, 80),
+        brass,
+        0,
+        0.036,
+        0,
+      ).rotation.x = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      const x = side * 4.15;
+      box(lobby, walnut, 0.78, 1.03, 2.9, x, 0.51, 0.25);
+      box(lobby, ivory, 0.96, 0.095, 3.08, x, 1.06, 0.25);
+      box(lobby, line, 0.04, 0.04, 2.85, x - side * 0.4, 0.9, 0.25);
+      for (let i = 0; i < 13; i++)
+        box(
+          lobby,
+          brass,
+          0.045,
+          0.78,
+          0.024,
+          x - side * 0.4,
+          0.43,
+          -1.06 + i * 0.215,
+        );
+      box(lobby, metal, 0.08, 0.37, 0.61, x, 1.34, 0.22).rotation.z =
+        side * 0.19;
+      box(lobby, brass, 0.27, 0.1, 0.48, x, 1.15, 0.22);
+    }
+    const sign = document.createElement("canvas");
+    sign.width = 1024;
+    sign.height = 128;
+    const ctx = sign.getContext("2d");
+    ctx.fillStyle = "#171927";
+    ctx.fillRect(0, 0, 1024, 128);
+    ctx.fillStyle = "#ffe3a8";
+    ctx.textAlign = "center";
+    ctx.font = "52px Georgia";
+    ctx.fillText("BURJ  KHALIFA    /    SKY  148", 512, 82);
+    const tex = new T.CanvasTexture(sign);
+    tex.colorSpace = T.SRGBColorSpace;
+    box(
+      lobby,
+      new T.MeshBasicMaterial({ map: tex }),
+      3.65,
+      0.46,
+      0.07,
+      0,
+      3.14,
+      -4.44,
+    );
+    for (let i = 0; i < 36; i++) {
+      const a = (i * Math.PI) / 18,
+        len = 0.18 + 0.6 * (0.5 + 0.5 * Math.sin(a * 3));
+      put(
+        lobby,
+        new T.CylinderGeometry(0.03, 0.045, len, 8),
+        line,
+        Math.cos(a) * 1.35,
+        3.57 - len / 2,
+        Math.sin(a) * 1.35,
+      );
+    }
+    for (let i = 0; i < 3; i++)
+      put(
+        lobby,
+        new T.TorusGeometry(1 + i * 0.35, 0.036, 6, 48),
+        brass,
+        0,
+        3.15 + i * 0.13,
+        0,
+      ).rotation.x = Math.PI / 2;
+  }
+  for (const side of [-1, 1]) {
+    box(lobby, stone, 1.94, 0.14, 0.79, side * 3.1, 0.52, -2.6);
+    box(lobby, stone, 1.94, 0.54, 0.13, side * 3.1, 0.8, -2.91);
+  }
   put(
     lobby,
     new T.CylinderGeometry(5.94, 5.94, 3.65, 32, 1, true),
@@ -206,25 +416,39 @@ export function towerStep(dt, s, hero, sync) {
     for (const t of towers) {
       const model = (t.model ??= scene.getObjectByName(t.name));
       if (!model) continue;
-      const atDoor = t.door && Math.hypot(p.x - t.door.x, p.z - t.door.z) < 10;
+      if (!t.gate) entrance(t);
+      const { x, z } = t.gate.position;
+      const near = Math.abs(p.x - x) < 2.25 && p.z - z < 5.5 && p.z - z > -0.6;
+      t.leaves.forEach(
+        (door, i) =>
+          (door.position.x =
+            (i ? 1 : -1) *
+            T.MathUtils.damp(
+              Math.abs(door.position.x),
+              near ? 2.34 : 0.86,
+              9,
+              dt,
+            )),
+      );
+      if (!near) continue;
+      display(t.name + " · Walk through the doors", "");
       if (
-        !atDoor &&
-        Math.hypot(p.x - model.position.x, p.z - model.position.z) > t.radius
+        Math.abs(p.x - x) > 1.48 ||
+        p.z - z > 1.12 ||
+        !(keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD)
       )
-        continue;
-
-      display(t.name, "Enter · Lobby");
-      if (!pressed.delete("Enter")) return false;
+        return false;
       const room = (t.room ??= buildRoom(t));
       visit = {
         t,
         room,
-        outside: p.clone(),
+        outside: new V(x, 0.01, z + 2.45),
         yaw: s.yaw,
         pitch: s.pitch,
         phase: "lobby",
         time: 0,
       };
+      t.gate.visible = false;
       model.visible = false;
       room.root.visible = true;
       room.root.position.copy(model.position);
@@ -240,11 +464,12 @@ export function towerStep(dt, s, hero, sync) {
     center = room.root.position;
   const lobby = v.phase === "lobby",
     deck = v.phase === "deck";
-  if (lobby && pressed.delete("Backspace")) {
+  if (lobby && (pressed.delete("Backspace") || p.z - center.z > 3.35)) {
+    t.gate.visible = true;
     t.model.visible = true;
     room.root.visible = false;
     p.copy(v.outside);
-    s.yaw = v.yaw;
+    s.yaw = Math.PI;
     s.pitch = v.pitch;
     sync();
     visit = null;

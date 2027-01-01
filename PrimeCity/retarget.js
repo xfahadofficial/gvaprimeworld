@@ -108,7 +108,17 @@ export function retarget(root, joints, driver) {
     parent = q();
   const model = root.children[0],
     base = model.position.clone();
+  // Use the model's own jaw blend shape when exported with one.
+  const mouth=[];
+  root.traverse(m=>{
+    if(m.morphTargetInfluences)for(const [name,i] of Object.entries(m.morphTargetDictionary||{})){
+      if(/^(jawOpen|mouthOpen|viseme_aa)$/i.test(name)){mouth.push([m,i]);break}
+    }
+  });
+  let talkPhase=0;
   root.pose = (...args) => {
+    talkPhase+=args[0]||0;
+    for(const [m,i] of mouth)m.morphTargetInfluences[i]=args[9]?.speaking?.16+.47*Math.abs(Math.sin(talkPhase*12)):0;
     driver.pose(...args);
     for (const { bone, target, toParent, rest } of targets)
       bone.quaternion.copy(toParent).multiply(target.quaternion).multiply(rest);

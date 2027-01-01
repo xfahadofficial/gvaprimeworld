@@ -139,15 +139,28 @@ export function headlights(scene) {
   });
   let previous;
   const fits = new WeakMap();
-  return function update(chassis, model, base, mode) {
+  return function update(chassis, model, base, mode, bike = false) {
     if (!model) return;
     if (model !== previous) {
       casings.removeFromParent();
-      if (!fits.has(model)) fits.set(model, lampFit(chassis, model, base));
+      if (!fits.has(model))
+        fits.set(
+          model,
+          bike
+            ? [-1, 1].map((side) => ({
+                x: side * 0.097,
+                y: 0.852,
+                z: -0.78,
+                yaw: 0,
+                nose: -1.06,
+              }))
+            : lampFit(chassis, model, base),
+        );
       const points = fits.get(model);
       chassis.add(casings);
       pair.forEach(({ panel, beam }, i) => {
         const { x, y, z, yaw, nose } = points[i];
+        panel.scale.setScalar(bike ? 0.42 : 1);
         panel.position.set(x, y, z);
         panel.rotation.set(-0.14, yaw, Math.sign(x) * 0.18);
         beam.position.set(x, y, nose - 0.045);
