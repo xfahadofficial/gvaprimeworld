@@ -54,6 +54,25 @@ try {
       () => q.scene.getObjectByName("Burj Khalifa").userData.imported,
     ),
   );
+  const envelope = await p.evaluate(() => {
+    const t = q.scene.getObjectByName("Burj Khalifa"),
+      v = new q.V();
+    let radius = 0;
+    t.updateWorldMatrix(true, true);
+    t.traverse((n) => {
+      if (!n.isMesh) return;
+      const pos = n.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i)
+          .applyMatrix4(n.matrixWorld)
+          .sub(t.position);
+        radius = Math.max(radius, Math.hypot(v.x, v.z));
+      }
+    });
+    return [radius, new q.T.Box3().setFromObject(t, true).max.y];
+  });
+  console.log("Imported Burj radius and height", envelope);
+  assert(envelope[0] < 48 && Math.abs(envelope[1] - 828) < 0.1);
   const bikes = await p.evaluate(() =>
     q.rides.filter((x) => x.kind === "bike" && x.top).map((x) => x.name),
   );

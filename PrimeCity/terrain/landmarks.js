@@ -485,6 +485,9 @@ function crossing(x, z) {
 }
 async function importedBurj(x, z, rigid) {
   const root = await model("imports/free__burj_khalifa_dubai.glb", "y", 828);
+  // The export spans 107.62 m from its pivot. Match the game's 48 m
+  // clear parcel without changing deck or spire elevations.
+  root.scale.set(0.44, 1, 0.44);
   root.name = "Burj Khalifa";
   root.position.set(x, 0, z);
   root.updateMatrixWorld(true);

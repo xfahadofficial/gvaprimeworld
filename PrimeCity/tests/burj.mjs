@@ -13,6 +13,7 @@ registerHooks({
         source: `
  import * as T from "three";
  export {T};
+ export async function model(){throw Error("Intentional missing GLB fixture for procedural fallback")}
  export const scene=new T.Scene(),V=T.Vector3,solid=()=>{},canvas=(w,h,paint)=>{
  paint({fillRect(){}},w,h);return new T.Texture()
  };`,
@@ -31,7 +32,7 @@ const { scene } = await import("../core.js");
 const { cityDetails } = await import("../terrain/landmarks.js");
 const dubai = metros.find((c) => c.id === "dubai");
 const world = new R.World({ x: 0, y: -9.81, z: 0 });
-cityDetails(dubai, [], (vertices) => {
+await cityDetails(dubai, [], (vertices) => {
   const v = Float32Array.from(vertices);
   assert(v.every(Number.isFinite));
   world.createCollider(
@@ -92,14 +93,14 @@ for (const y of [1.5, 310, 598, 818]) {
 }
 world.free();
 console.log(
-  "PASS Burj Khalifa, 828 m, 144 façade casts, surveyed road and building clearance",
+  "PASS fallback Burj Khalifa, 828 m, 144 façade casts, surveyed road and building clearance",
 );
 
 for (const [city, name, height] of [
   ["paris", "Eiffel Tower", 330],
   ["tokyo", "Tokyo Tower", 333],
 ]) {
-  cityDetails(
+  await cityDetails(
     metros.find((c) => c.id === city),
     [],
     () => {},
